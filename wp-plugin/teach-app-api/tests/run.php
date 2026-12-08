@@ -185,5 +185,22 @@ check( 'live single', count( Live::occurrences( $st, 3600, false, 0, 0, PHP_INT_
 check( 'live until stops', count( Live::occurrences( $st, 3600, true, $st->getTimestamp() + 15 * 86400, 0, PHP_INT_MAX ) ) === 3 );
 check( 'live past skipped', count( Live::occurrences( $st, 3600, false, 0, $st->getTimestamp() + 7200, PHP_INT_MAX ) ) === 0 );
 
+// --- Chat helpers + notification texts
+require __DIR__ . '/../includes/class-notifications.php';
+require __DIR__ . '/../includes/class-chat.php';
+use TeachApp\Chat;
+use TeachApp\Notifications;
+check( 'direct key symmetric', Chat::direct_key( 9, 4 ) === '4-9' && Chat::direct_key( 4, 9 ) === '4-9' );
+check( 'attachment pdf ok', Chat::attachment_kind( "%PDF-1.4\n...", 'application/pdf' )[0] === 'file' );
+check( 'attachment fake pdf rejected', Chat::attachment_kind( '<?php evil', 'application/pdf' ) === null );
+check( 'attachment php as image rejected', Chat::attachment_kind( '<?php evil', 'image/png' ) === null );
+check( 'attachment unknown mime rejected', Chat::attachment_kind( 'abc', 'application/x-httpd-php' ) === null );
+check( 'attachment m4a ok', Chat::attachment_kind( "\0\0\0\x20ftypM4A ", 'audio/mp4' )[0] === 'audio' );
+$tx = Notifications::text( 'chat.added', array( 'sender' => 'Mina', 'by' => 'Mina', 'group' => 'Class A' ), 'fr' );
+check( 'notif fr text', false !== strpos( $tx[1], 'ajouté' ) && false !== strpos( $tx[1], 'Class A' ) );
+$tx = Notifications::text( 'announcement', array( 'title' => array( 'en' => 'Hello' ), 'body' => array( 'en' => 'B', 'fr' => 'Bf' ) ), 'ar' );
+check( 'announcement falls back to en', $tx[0] === 'Hello' && $tx[1] === 'B' );
+check( 'chat message passthrough', Notifications::text( 'chat.message', array( 'sender' => 'A', 'excerpt' => 'hi' ), 'en' ) === array( 'A', 'hi' ) );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );

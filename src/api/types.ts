@@ -260,3 +260,55 @@ export interface LiveSession {
   passcode: string | null;
   note: string | null;
 }
+
+export interface ChatUser {
+  id: number;
+  name: string;
+  avatar: string | null;
+  role: Role;
+}
+
+export interface ChatMember extends ChatUser {
+  member_role: 'admin' | 'member';
+  last_read_id: number;
+}
+
+export interface ChatMessage {
+  id: number;
+  thread_id: number;
+  user_id: number;
+  type: 'text' | 'image' | 'file' | 'audio';
+  body: string;
+  deleted: boolean;
+  file: { name: string; mime: string; size: number } | null;
+  created_at: string;
+}
+
+export interface ChatThread {
+  id: number;
+  type: 'direct' | 'group';
+  title: string;
+  members: ChatMember[];
+  is_admin: boolean;
+  unread: number;
+  last: ChatMessage | null;
+  updated_at: string;
+}
+
+export interface AppNotification {
+  id: number;
+  category: 'messages' | 'courses' | 'events' | 'announcements';
+  title: string;
+  body: string;
+  data: { screen?: string; thread_id?: number; id?: number };
+  created_at: string;
+  read: boolean;
+}
+
+export interface NotifPrefs {
+  messages: boolean;
+  courses: boolean;
+  events: boolean;
+  announcements: boolean;
+  directory: boolean;
+}

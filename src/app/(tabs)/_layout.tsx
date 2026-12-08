@@ -1,12 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+
+import { fetchThreads } from '@/api/chat';
+import { useAuth } from '@/stores/auth';
 
 import { fonts, useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const session = useAuth((s) => s.session);
+  const threads = useQuery({ queryKey: ['threads', session?.user.id], queryFn: fetchThreads, enabled: !!session, refetchInterval: 15000 });
+  const unread = threads.data?.unread ?? 0;
   return (
     <Tabs
       screenOptions={{
@@ -39,8 +46,17 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="chat"
+        options={{
+          title: t('tabs.chat'),
+          tabBarBadge: unread > 0 ? unread : undefined,
+          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubbles-outline" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="my-courses"
         options={{
+          href: null,
           title: t('tabs.myCourses'),
           tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" color={color as string} size={size} />,
         }}

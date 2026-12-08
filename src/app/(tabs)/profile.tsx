@@ -47,6 +47,7 @@ export default function ProfileScreen() {
                 ['book-outline', 'account.myCourses', '/(tabs)/my-courses'],
                 ['stats-chart-outline', 'account.grades', '/account/grades'],
                 ['ribbon-outline', 'account.certificates', '/account/certificates'],
+                ['notifications-outline', 'notif.title', '/notifications'],
                 ['key-outline', 'account.changePassword', '/account/password'],
               ] as const).map(([icon, key, href], i) => (
                 <Pressable

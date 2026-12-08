@@ -243,6 +243,7 @@ class Quizzes {
 		$result    = Quiz_Grader::grade( $questions, $given, $s['passing'] );
 		if ( 'enrolled' === $access['reason'] ) {
 			self::save_attempt( $uid, $post->ID, array( 'at' => time(), 'percent' => $result['percent'], 'passed' => $result['passed'] ) );
+			Notifications::add( $uid, 'courses', 'quiz.result', array( 'percent' => $result['percent'], 'title' => Courses::plain( get_the_title( $post ) ) ), array( 'screen' => 'quiz', 'id' => $post->ID ) );
 			if ( $result['passed'] ) {
 				self::mark_item_done( $uid, $post->ID, $course_id );
 			}
