@@ -115,5 +115,33 @@
     "completeFailed": "تعذّر حفظ تقدّمك.",
     "progress": "اكتمل {{done}} من {{total}}",
     "signIn": "سجّل الدخول لفتح هذا الدرس."
+  },
+  "quiz": {
+    "questions": "{{count}} أسئلة",
+    "timeLimit": "المدة: {{minutes}} دقيقة",
+    "noLimit": "بدون حد زمني",
+    "passing": "درجة النجاح: {{percent}}٪",
+    "attemptsLeft": "المحاولات المتبقية: {{count}}",
+    "best": "أفضل درجة: {{percent}}٪",
+    "start": "ابدأ الامتحان",
+    "noAttempts": "لا توجد محاولات متبقية.",
+    "onWebsite": "يجب أداء هذا الامتحان على teach.eu.com.",
+    "signIn": "سجّل الدخول لأداء هذا الامتحان.",
+    "question": "السؤال {{current}} من {{total}}",
+    "multiHint": "اختر كل الإجابات الصحيحة.",
+    "next": "السؤال التالي",
+    "submit": "إرسال",
+    "timeLeft": "الوقت المتبقي",
+    "passed": "ناجح",
+    "failed": "غير ناجح",
+    "yourScore": "درجتك: {{percent}}٪",
+    "retry": "العودة إلى الدورة",
+    "timeOver": "انتهى الوقت.",
+    "error": "حدث خطأ. يرجى المحاولة مرة أخرى.",
+    "notRecorded": "معاينة فقط: لا يتم حفظ هذه النتيجة.",
+    "correct": "صحيح",
+    "wrong": "خطأ",
+    "unanswered": "هل تريد المغادرة؟ ستفقد إجاباتك.",
+    "review": "المراجعة"
   }
 }

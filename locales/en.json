@@ -115,5 +115,33 @@
     "completeFailed": "Could not save your progress.",
     "progress": "{{done}} of {{total}} completed",
     "signIn": "Sign in to open this lesson."
+  },
+  "quiz": {
+    "questions": "{{count}} questions",
+    "timeLimit": "Time limit: {{minutes}} min",
+    "noLimit": "No time limit",
+    "passing": "Passing score: {{percent}}%",
+    "attemptsLeft": "Attempts left: {{count}}",
+    "best": "Best score: {{percent}}%",
+    "start": "Start the exam",
+    "noAttempts": "No attempts left.",
+    "onWebsite": "This exam must be taken on teach.eu.com.",
+    "signIn": "Sign in to take this exam.",
+    "question": "Question {{current}} of {{total}}",
+    "multiHint": "Select all correct answers.",
+    "next": "Next question",
+    "submit": "Submit",
+    "timeLeft": "Time left",
+    "passed": "Passed",
+    "failed": "Not passed",
+    "yourScore": "Your score: {{percent}}%",
+    "retry": "Back to the course",
+    "timeOver": "Time is over.",
+    "error": "Something went wrong. Please try again.",
+    "notRecorded": "Preview only: this result is not recorded.",
+    "correct": "Correct",
+    "wrong": "Incorrect",
+    "unanswered": "Leave? Your answers will be lost.",
+    "review": "Review"
   }
 }

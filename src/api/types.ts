@@ -114,3 +114,46 @@ export interface Lesson {
   prev: LessonRef | null;
   next: LessonRef | null;
 }
+
+export interface QuizInfo {
+  id: number;
+  course_id: number;
+  title: string;
+  html: string;
+  questions_count: number;
+  /** Seconds, 0 = no time limit. */
+  duration: number;
+  passing: number;
+  attempts_used: number;
+  attempts_left: number | null;
+  best_percent: number | null;
+  passed: boolean;
+  supported: boolean;
+  can_attempt: boolean;
+}
+
+export interface QuizQuestion {
+  id: number;
+  type: string;
+  title: string;
+  content: string;
+  mark: number;
+  multiple: boolean;
+  answers: { id: number; title: string }[];
+}
+
+export interface QuizSession {
+  quiz_id: number;
+  duration: number;
+  questions: QuizQuestion[];
+}
+
+export interface QuizResult {
+  score: number;
+  max: number;
+  percent: number;
+  passed: boolean;
+  passing: number;
+  recorded: boolean;
+  review?: { question_id: number; correct: boolean; correct_answers: number[]; given: number[]; explanation: string }[];
+}

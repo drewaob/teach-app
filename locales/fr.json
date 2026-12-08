@@ -115,5 +115,33 @@
     "completeFailed": "Impossible d'enregistrer votre progression.",
     "progress": "{{done}} sur {{total}} terminées",
     "signIn": "Connectez-vous pour ouvrir cette leçon."
+  },
+  "quiz": {
+    "questions": "{{count}} questions",
+    "timeLimit": "Durée : {{minutes}} min",
+    "noLimit": "Sans limite de temps",
+    "passing": "Note de réussite : {{percent}} %",
+    "attemptsLeft": "Tentatives restantes : {{count}}",
+    "best": "Meilleure note : {{percent}} %",
+    "start": "Commencer l'examen",
+    "noAttempts": "Plus de tentatives disponibles.",
+    "onWebsite": "Cet examen doit être passé sur teach.eu.com.",
+    "signIn": "Connectez-vous pour passer cet examen.",
+    "question": "Question {{current}} sur {{total}}",
+    "multiHint": "Sélectionnez toutes les bonnes réponses.",
+    "next": "Question suivante",
+    "submit": "Envoyer",
+    "timeLeft": "Temps restant",
+    "passed": "Réussi",
+    "failed": "Non réussi",
+    "yourScore": "Votre note : {{percent}} %",
+    "retry": "Retour au cours",
+    "timeOver": "Le temps est écoulé.",
+    "error": "Une erreur est survenue. Veuillez réessayer.",
+    "notRecorded": "Aperçu uniquement : ce résultat n'est pas enregistré.",
+    "correct": "Correct",
+    "wrong": "Incorrect",
+    "unanswered": "Quitter ? Vos réponses seront perdues.",
+    "review": "Correction"
   }
 }

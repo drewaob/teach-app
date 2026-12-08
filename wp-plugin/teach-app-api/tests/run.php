@@ -125,5 +125,23 @@ $d = P::parse( '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe
 check( 'parse dedupes', count( $d['media'] ) === 1 );
 check( 'parse empty', P::parse( '' ) === array( 'media' => array(), 'html' => '' ) );
 
+// --- Quiz grader
+require __DIR__ . '/../includes/class-quiz-grader.php';
+use TeachApp\Quiz_Grader as G;
+$qs = array(
+	array( 'id' => 1, 'type' => 'single_choice', 'mark' => 1, 'answers' => array( array( 'id' => 10, 'correct' => true ), array( 'id' => 11, 'correct' => false ) ) ),
+	array( 'id' => 2, 'type' => 'multi_choice', 'mark' => 2, 'answers' => array( array( 'id' => 20, 'correct' => true ), array( 'id' => 21, 'correct' => true ), array( 'id' => 22, 'correct' => false ) ) ),
+);
+$g = G::grade( $qs, array( 1 => array( 10 ), 2 => array( 21, 20 ) ), 80 );
+check( 'grade all correct', $g['percent'] === 100 && $g['passed'] );
+$g = G::grade( $qs, array( 1 => array( 10 ), 2 => array( 20 ) ), 80 );
+check( 'grade partial multi is wrong', $g['score'] == 1 && $g['percent'] === 33 && ! $g['passed'] );
+$g = G::grade( $qs, array( 1 => array( 10, 11 ), 2 => array( 20, 21, 22 ) ), 50 );
+check( 'grade several answers on single rejected', $g['score'] == 0 );
+$g = G::grade( $qs, array( 1 => array( 99 ) ), 50 );
+check( 'grade unknown answer id ignored', $g['score'] == 0 );
+check( 'grade empty', G::grade( array(), array(), 80 )['percent'] === 0 );
+check( 'supported types', G::is_supported( 'true_or_false' ) && ! G::is_supported( 'fill_in_blanks' ) );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );
