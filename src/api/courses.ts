@@ -27,3 +27,7 @@ export function enrollInCourse(id: number, registerAs: RegisterAs): Promise<{ en
     body: { register_as: registerAs },
   });
 }
+
+export function fetchMyCourses(page = 1): Promise<CoursesPage> {
+  return request<CoursesPage>('/me/courses', { query: { page, per_page: 50 } });
+}

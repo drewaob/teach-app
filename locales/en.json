@@ -10,7 +10,10 @@
     "free": "Free",
     "currency": "{{value}}"
   },
-  "app": { "name": "TEACH", "tagline": "The European Academy of Coptic Heritage" },
+  "app": {
+    "name": "TEACH",
+    "tagline": "The European Academy of Coptic Heritage"
+  },
   "auth": {
     "login": "Sign in",
     "register": "Create an account",
@@ -33,7 +36,11 @@
     "weakPassword": "The password must contain at least 8 characters.",
     "required": "This field is required."
   },
-  "tabs": { "courses": "Courses", "profile": "Profile" },
+  "tabs": {
+    "courses": "Courses",
+    "profile": "Profile",
+    "myCourses": "My courses"
+  },
   "catalog": {
     "title": "Courses",
     "searchPlaceholder": "Search courses",
@@ -57,13 +64,25 @@
     "asVisitor": "Visitor / Auditor",
     "enrollOnWebsite": "Enrollment available on teach.eu.com",
     "enrollFailed": "Enrollment failed. Please try again.",
-    "notFound": "This course is not available."
+    "notFound": "This course is not available.",
+    "canEdit": "You have editing rights on this course.",
+    "access": {
+      "administrator": "Full access (administrator)",
+      "instructor": "Your course (instructor)",
+      "moderator": "Course assigned to you (moderator)"
+    }
   },
   "profile": {
     "title": "Profile",
     "language": "Language",
     "role": "Role",
-    "restartNote": "The app will restart to apply the text direction."
+    "restartNote": "The app will restart to apply the text direction.",
+    "permissions": {
+      "administrator": "Full access to all courses, without enrollment.",
+      "lp_teacher": "You read and edit your own courses.",
+      "moderator": "You read and edit the courses assigned to you by an administrator.",
+      "student": "You read the courses you are enrolled in."
+    }
   },
   "roles": {
     "administrator": "Administrator",
@@ -71,5 +90,14 @@
     "moderator": "Course moderator",
     "student": "Student"
   },
-  "languages": { "en": "English", "fr": "Français", "ar": "العربية" }
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "myCourses": {
+    "title": "My courses",
+    "empty": "No course to show yet.",
+    "loginPrompt": "Sign in to see your courses."
+  }
 }

@@ -11,6 +11,7 @@ import { enrollInCourse, fetchCourse } from '@/api/courses';
 import type { RegisterAs } from '@/api/types';
 import { Button, Card, Chip, ErrorState, ErrorText, LoadingState, Text } from '@/components/ui';
 import { ApiError } from '@/api/client';
+import { accessLabelKey } from '@/lib/access';
 import { formatDuration } from '@/lib/format';
 import { useAuth } from '@/stores/auth';
 import { fonts, spacing, useTheme } from '@/theme';
@@ -72,7 +73,8 @@ export default function CourseScreen() {
         </Card>
 
         <EnrollBlock
-          enrolled={course.enrolled}
+          accessKey={accessLabelKey(course)}
+          canEdit={course.can_edit}
           canEnrollInApp={course.can_enroll_in_app}
           loggedIn={!!session}
           registerAs={registerAs}
@@ -139,7 +141,8 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function EnrollBlock(props: {
-  enrolled: boolean;
+  accessKey: string | null;
+  canEdit: boolean;
   canEnrollInApp: boolean;
   loggedIn: boolean;
   registerAs: RegisterAs;
@@ -150,11 +153,15 @@ function EnrollBlock(props: {
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  if (props.enrolled) {
+  if (props.accessKey) {
+    // The user can already open this course (enrolled, or by role): no enrollment prompt.
     return (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-        <Text variant="bodyMedium">{t('course.enrolled')}</Text>
+      <View style={{ gap: spacing.xs }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+          <Text variant="bodyMedium">{t(props.accessKey)}</Text>
+        </View>
+        {props.canEdit ? <Text variant="caption" muted>{t('course.canEdit')}</Text> : null}
       </View>
     );
   }

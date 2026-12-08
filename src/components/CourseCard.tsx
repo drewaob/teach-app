@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { CourseSummary } from '@/api/types';
+import { accessLabelKey } from '@/lib/access';
 import { formatDuration } from '@/lib/format';
 import { radius, spacing, useTheme } from '@/theme';
 import { Card, Text } from './ui';
@@ -12,10 +13,12 @@ export function CourseCard({ course, onPress }: { course: CourseSummary; onPress
   const { colors } = useTheme();
   const duration = formatDuration(course.duration, i18n.language);
   const price = course.is_free ? t('common.free') : course.price_label;
+  const accessKey = accessLabelKey(course);
+  const badge = accessKey ? t(accessKey) : price;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${course.title}. ${price}`}
+      accessibilityLabel={`${course.title}. ${badge}`}
       onPress={onPress}
       style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
     >
@@ -46,7 +49,7 @@ export function CourseCard({ course, onPress }: { course: CourseSummary; onPress
             </Text>
             <View
               style={{
-                backgroundColor: course.enrolled ? colors.primary : colors.bg,
+                backgroundColor: accessKey ? colors.primary : colors.bg,
                 borderRadius: radius.sm,
                 paddingHorizontal: spacing.sm,
                 paddingVertical: spacing.xs,
@@ -54,9 +57,9 @@ export function CourseCard({ course, onPress }: { course: CourseSummary; onPress
             >
               <Text
                 variant="caption"
-                style={{ color: course.enrolled ? colors.primaryText : colors.text, fontWeight: '600' }}
+                style={{ color: accessKey ? colors.primaryText : colors.text, fontWeight: '600' }}
               >
-                {course.enrolled ? t('course.enrolled') : price}
+                {badge}
               </Text>
             </View>
           </View>

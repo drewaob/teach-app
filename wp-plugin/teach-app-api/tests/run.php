@@ -11,8 +11,10 @@ function delete_transient( $k ) { unset( $GLOBALS['__t'][ $k ] ); return true; }
 require __DIR__ . '/../includes/class-jwt.php';
 require __DIR__ . '/../includes/class-rate-limiter.php';
 require __DIR__ . '/../includes/class-i18n-resolver.php';
+require __DIR__ . '/../includes/class-access.php';
 
 use TeachApp\I18n_Resolver as R;
+use TeachApp\Access;
 use TeachApp\Jwt;
 use TeachApp\Jwt_Exception;
 use TeachApp\Rate_Limiter;
@@ -73,6 +75,33 @@ check( 'hide list is per language', ! R::is_hidden( $meta, 'en', 12, 'Introducti
 check( 'parse json string', R::parse_meta( '{"fr":{"title":"x"}}' )['fr']['title'] === 'x' );
 check( 'parse garbage', R::parse_meta( 'not json' ) === array() );
 check( 'normalize_lang', R::normalize_lang( 'FR-fr' ) === 'fr' && R::normalize_lang( 'de' ) === 'en' && R::normalize_lang( null ) === 'en' );
+
+// --- Access model
+$none = array();
+$adm  = array( 'admin' => true );
+$tch  = array( 'teacher' => true );
+$mod  = array( 'moderator' => true );
+$d = Access::decide( $adm, false, false, false );
+check( 'admin reads+edits without enrollment', $d['read'] && $d['edit'] && 'administrator' === $d['reason'] );
+$d = Access::decide( $tch, false, true, false );
+check( 'instructor edits own course', $d['read'] && $d['edit'] && 'instructor' === $d['reason'] );
+$d = Access::decide( $tch, false, false, false );
+check( 'instructor cannot read someone else\'s course', ! $d['read'] && ! $d['edit'] );
+$d = Access::decide( $tch, true, false, false );
+check( 'instructor enrolled elsewhere: read only', $d['read'] && ! $d['edit'] && 'enrolled' === $d['reason'] );
+$d = Access::decide( $mod, false, false, true );
+check( 'moderator edits a granted course', $d['read'] && $d['edit'] && 'moderator' === $d['reason'] );
+$d = Access::decide( $mod, false, false, false );
+check( 'moderator without grant has no access', ! $d['read'] && ! $d['edit'] );
+$d = Access::decide( $mod, false, true, false );
+check( 'moderator is not an owner: ownership alone gives nothing', ! $d['read'] );
+$d = Access::decide( $none, true, false, false );
+check( 'student reads enrolled course, cannot edit', $d['read'] && ! $d['edit'] && 'enrolled' === $d['reason'] );
+$d = Access::decide( $none, false, false, false );
+check( 'student not enrolled: no access', ! $d['read'] && ! $d['edit'] && null === $d['reason'] );
+$d = Access::decide( $none, false, true, true );
+check( 'plain student role ignores owner/grant flags', ! $d['read'] );
+check( 'moderator role detection', Access::is_moderator_role( 'course_moderator', '' ) && Access::is_moderator_role( 'x', 'Course Moderator' ) && ! Access::is_moderator_role( 'subscriber', 'Subscriber' ) );
 
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );

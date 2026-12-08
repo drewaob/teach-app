@@ -35,6 +35,9 @@ export default function ProfileScreen() {
             <Text variant="caption" muted>
               {t('profile.role')}: {t(`roles.${session.user.role}`)}
             </Text>
+            <Text variant="caption" muted>
+              {t(`profile.permissions.${session.user.role}`)}
+            </Text>
           </Card>
         ) : (
           <View style={{ gap: spacing.sm }}>

@@ -10,7 +10,10 @@
     "free": "مجاني",
     "currency": "{{value}}"
   },
-  "app": { "name": "TEACH", "tagline": "الأكاديمية الأوروبية للتراث القبطي" },
+  "app": {
+    "name": "TEACH",
+    "tagline": "الأكاديمية الأوروبية للتراث القبطي"
+  },
   "auth": {
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
@@ -33,7 +36,11 @@
     "weakPassword": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
     "required": "هذا الحقل مطلوب."
   },
-  "tabs": { "courses": "المقررات", "profile": "الملف الشخصي" },
+  "tabs": {
+    "courses": "المقررات",
+    "profile": "الملف الشخصي",
+    "myCourses": "مقرراتي"
+  },
   "catalog": {
     "title": "المقررات",
     "searchPlaceholder": "ابحث عن مقرر",
@@ -57,13 +64,25 @@
     "asVisitor": "زائر / مستمع حر",
     "enrollOnWebsite": "التسجيل متاح على teach.eu.com",
     "enrollFailed": "تعذّر التسجيل. يرجى المحاولة مرة أخرى.",
-    "notFound": "هذا المقرر غير متاح."
+    "notFound": "هذا المقرر غير متاح.",
+    "canEdit": "لديك صلاحية تعديل هذا المقرر.",
+    "access": {
+      "administrator": "وصول كامل (مسؤول)",
+      "instructor": "مقررك (محاضر)",
+      "moderator": "مقرر مُسنَد إليك (مشرف)"
+    }
   },
   "profile": {
     "title": "الملف الشخصي",
     "language": "اللغة",
     "role": "الدور",
-    "restartNote": "سيُعاد تشغيل التطبيق لتطبيق اتجاه النص."
+    "restartNote": "سيُعاد تشغيل التطبيق لتطبيق اتجاه النص.",
+    "permissions": {
+      "administrator": "وصول كامل إلى جميع المقررات دون الحاجة إلى التسجيل.",
+      "lp_teacher": "تطّلع على مقرراتك الخاصة وتعدّلها.",
+      "moderator": "تطّلع على المقررات التي أسندها إليك المسؤول وتعدّلها.",
+      "student": "تطّلع على المقررات المسجَّل فيها."
+    }
   },
   "roles": {
     "administrator": "مسؤول",
@@ -71,5 +90,14 @@
     "moderator": "مشرف المقررات",
     "student": "طالب"
   },
-  "languages": { "en": "English", "fr": "Français", "ar": "العربية" }
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "myCourses": {
+    "title": "مقرراتي",
+    "empty": "لا توجد مقررات للعرض بعد.",
+    "loginPrompt": "سجّل الدخول لعرض مقرراتك."
+  }
 }

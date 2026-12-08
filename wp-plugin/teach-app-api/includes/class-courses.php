@@ -59,11 +59,26 @@ class Courses {
 			'permission_callback' => '__return_true',
 			'args'                => array( 'lang' => $lang ),
 		) );
+		register_rest_route( $ns, '/me/courses', array(
+			'methods'             => 'GET',
+			'callback'            => array( self::class, 'my_courses' ),
+			'permission_callback' => 'is_user_logged_in',
+			'args'                => array(
+				'lang'     => $lang,
+				'page'     => array( 'type' => 'integer', 'default' => 1, 'sanitize_callback' => 'absint' ),
+				'per_page' => array( 'type' => 'integer', 'default' => 20, 'sanitize_callback' => 'absint' ),
+			),
+		) );
 		register_rest_route( $ns, '/courses/(?P<id>\d+)/enroll', array(
 			'methods'             => 'POST',
 			'callback'            => array( self::class, 'enroll' ),
 			'permission_callback' => 'is_user_logged_in',
 		) );
+	}
+
+	/** "Live" = published and not password protected. Drafts, scheduled, private and trashed courses never appear. */
+	public static function is_live( $post ) {
+		return $post && self::POST_TYPE === $post->post_type && 'publish' === $post->post_status && '' === (string) $post->post_password;
 	}
 
 	/* ----------------------------------------------------------------- helpers */
@@ -113,7 +128,7 @@ class Courses {
 		return array( $price, $label );
 	}
 
-	private static function is_enrolled( $course_id ) {
+	public static function is_enrolled( $course_id ) {
 		$uid = get_current_user_id();
 		if ( ! $uid || ! function_exists( 'learn_press_get_user' ) ) {
 			return false;
@@ -134,6 +149,7 @@ class Courses {
 		list( $price, $label ) = self::price_info( $post->ID );
 		$terms                 = get_the_terms( $post->ID, self::TAXONOMY );
 		$author                = get_userdata( (int) $post->post_author );
+		$access                = Access::for_course( $post->ID );
 		return array(
 			'id'          => (int) $post->ID,
 			'title'       => I18n_Resolver::title( $i18n, $lang, get_the_title( $post ) ),
@@ -150,29 +166,55 @@ class Courses {
 			'categories'  => is_array( $terms ) ? array_map( static function ( $t ) use ( $lang ) {
 				return array( 'id' => (int) $t->term_id, 'name' => self::term_name( $t, $lang ), 'slug' => $t->slug );
 			}, $terms ) : array(),
-			'enrolled'    => self::is_enrolled( $post->ID ),
+			'enrolled'    => 'enrolled' === $access['reason'],
+			'can_read'    => $access['read'],
+			'can_edit'    => $access['edit'],
+			'access'      => $access['reason'],
 		);
 	}
 
 	/* ------------------------------------------------------------------ routes */
 
 	public static function categories( \WP_REST_Request $request ) {
+		global $wpdb;
 		$lang  = $request['lang'];
 		$terms = get_terms( array( 'taxonomy' => self::TAXONOMY, 'hide_empty' => false, 'orderby' => 'term_order' ) );
 		if ( is_wp_error( $terms ) ) {
 			return rest_ensure_response( array() );
 		}
+		// Live courses per category (published, no password), then rolled up to parent categories.
+		$rows = $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			"SELECT tt.term_id AS term_id, COUNT(DISTINCT p.ID) AS c
+			 FROM {$wpdb->term_taxonomy} tt
+			 JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
+			 JOIN {$wpdb->posts} p ON p.ID = tr.object_id AND p.post_type = %s AND p.post_status = 'publish' AND p.post_password = ''
+			 WHERE tt.taxonomy = %s GROUP BY tt.term_id",
+			self::POST_TYPE,
+			self::TAXONOMY
+		) );
+		$parents = array();
+		foreach ( $terms as $t ) {
+			$parents[ (int) $t->term_id ] = (int) $t->parent;
+		}
+		$counts = array();
+		foreach ( (array) $rows as $row ) {
+			$id = (int) $row->term_id;
+			for ( $guard = 0; $id && $guard < 10; $guard++ ) {
+				$counts[ $id ] = ( $counts[ $id ] ?? 0 ) + (int) $row->c;
+				$id            = $parents[ $id ] ?? 0;
+			}
+		}
 		$out = array();
 		foreach ( $terms as $t ) {
-			if ( 'archives-courses' === $t->slug ) { // Legacy archive category, not shown in the app catalog.
-				continue;
+			if ( 'archives-courses' === $t->slug || empty( $counts[ (int) $t->term_id ] ) ) {
+				continue; // Legacy archive category, or a category with no live course.
 			}
 			$out[] = array(
 				'id'     => (int) $t->term_id,
 				'name'   => self::term_name( $t, $lang ),
 				'slug'   => $t->slug,
 				'parent' => (int) $t->parent,
-				'count'  => (int) $t->count,
+				'count'  => (int) $counts[ (int) $t->term_id ],
 			);
 		}
 		return rest_ensure_response( $out );
@@ -187,12 +229,13 @@ class Courses {
 			'fields'           => 'ids',
 			'posts_per_page'   => 200,
 			'suppress_filters' => true,
+			'has_password'     => false,
 		) );
 		// Also match translated titles stored in _teach_i18n.
 		$like = '%' . $wpdb->esc_like( $term ) . '%';
 		$more = $wpdb->get_col( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			"SELECT DISTINCT pm.post_id FROM {$wpdb->postmeta} pm
-			 JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_type = %s AND p.post_status = 'publish'
+			 JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_type = %s AND p.post_status = 'publish' AND p.post_password = ''
 			 WHERE pm.meta_key = %s AND pm.meta_value LIKE %s LIMIT 200",
 			self::POST_TYPE,
 			self::META_I18N,
@@ -212,6 +255,7 @@ class Courses {
 			'orderby'          => 'menu_order date',
 			'order'            => 'ASC',
 			'suppress_filters' => true,
+			'has_password'     => false,
 		);
 		if ( $request['category'] ) {
 			$args['tax_query'] = array( array(
@@ -278,7 +322,7 @@ class Courses {
 
 	public static function get_course( \WP_REST_Request $request ) {
 		$post = get_post( (int) $request['id'] );
-		if ( ! $post || self::POST_TYPE !== $post->post_type || 'publish' !== $post->post_status ) {
+		if ( ! self::is_live( $post ) ) {
 			return new \WP_Error( 'not_found', 'Course not found.', array( 'status' => 404 ) );
 		}
 		$lang                    = $request['lang'];
@@ -289,14 +333,14 @@ class Courses {
 		$data['html']            = wp_kses_post( I18n_Resolver::html( $i18n, $lang, $original_html ) );
 		$data['sections']        = $sections;
 		$data['lessons_count']   = $count;
-		$data['can_enroll_in_app'] = ( $data['is_free'] && ! $data['enrolled'] );
+		$data['can_enroll_in_app'] = ( $data['is_free'] && ! $data['can_read'] );
 		return rest_ensure_response( $data );
 	}
 
 	public static function enroll( \WP_REST_Request $request ) {
 		$course_id = (int) $request['id'];
 		$post      = get_post( $course_id );
-		if ( ! $post || self::POST_TYPE !== $post->post_type || 'publish' !== $post->post_status ) {
+		if ( ! self::is_live( $post ) ) {
 			return new \WP_Error( 'not_found', 'Course not found.', array( 'status' => 404 ) );
 		}
 		list( $price ) = self::price_info( $course_id );
@@ -304,8 +348,8 @@ class Courses {
 			// Paid courses are bought on the website (store rules): never enrolled from the app.
 			return new \WP_Error( 'payment_required', 'This course is available on the website.', array( 'status' => 403 ) );
 		}
-		if ( self::is_enrolled( $course_id ) ) {
-			return rest_ensure_response( array( 'enrolled' => true ) );
+		if ( Access::for_course( $course_id )['read'] ) {
+			return rest_ensure_response( array( 'enrolled' => true ) ); // Already has access (enrolled, or admin / instructor / moderator).
 		}
 		$register_as = 'visitor' === $request->get_param( 'register_as' ) ? 'visitor' : 'student';
 		$user        = function_exists( 'learn_press_get_user' ) ? learn_press_get_user( get_current_user_id() ) : null;
@@ -324,5 +368,71 @@ class Courses {
 			}
 		}
 		return rest_ensure_response( array( 'enrolled' => true ) );
+	}
+
+	/** Course ids the current user can read: enrolled, owned (instructor), granted (moderator); everything for admins. */
+	private static function my_course_ids( \WP_User $user ) {
+		global $wpdb;
+		$flags = Access::role_flags( $user );
+		if ( $flags['admin'] ) {
+			return null; // null = all live courses.
+		}
+		$ids = array();
+		// Enrollments: candidates from LearnPress, then confirmed through Access (never trust the raw table alone).
+		$rows = $wpdb->get_col( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			"SELECT DISTINCT item_id FROM {$wpdb->prefix}learnpress_user_items WHERE user_id = %d AND item_type = %s",
+			$user->ID,
+			self::POST_TYPE
+		) );
+		$ids = array_map( 'intval', (array) $rows );
+		if ( $flags['teacher'] ) {
+			$ids = array_merge( $ids, get_posts( array(
+				'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'author' => $user->ID,
+				'fields' => 'ids', 'posts_per_page' => 500, 'suppress_filters' => true,
+			) ), get_posts( array(
+				'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 500,
+				'suppress_filters' => true, 'meta_key' => Access::META_CO_TEACHER, 'meta_value' => $user->ID, // phpcs:ignore WordPress.DB.SlowDBQuery
+			) ) );
+		}
+		if ( $flags['moderator'] ) {
+			$ids = array_merge( $ids, get_posts( array(
+				'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 500,
+				'suppress_filters' => true, 'meta_key' => Access::META_MODERATORS, 'meta_value' => $user->ID, // phpcs:ignore WordPress.DB.SlowDBQuery
+			) ) );
+		}
+		return array_values( array_unique( array_map( 'intval', $ids ) ) );
+	}
+
+	public static function my_courses( \WP_REST_Request $request ) {
+		$lang = $request['lang'];
+		$user = wp_get_current_user();
+		$ids  = self::my_course_ids( $user );
+		$args = array(
+			'post_type'        => self::POST_TYPE,
+			'post_status'      => 'publish',
+			'has_password'     => false,
+			'posts_per_page'   => 500,
+			'orderby'          => 'title',
+			'order'            => 'ASC',
+			'suppress_filters' => true,
+		);
+		if ( null !== $ids ) {
+			$args['post__in'] = $ids ? $ids : array( 0 );
+		}
+		$items = array();
+		foreach ( ( new \WP_Query( $args ) )->posts as $post ) {
+			$summary = self::summary( $post, $lang, self::i18n_meta( $post->ID ) );
+			if ( $summary['can_read'] ) { // Final check: only what the user may really read.
+				$items[] = $summary;
+			}
+		}
+		$per_page = min( 50, max( 1, (int) $request['per_page'] ) );
+		$total    = count( $items );
+		$page     = max( 1, (int) $request['page'] );
+		return rest_ensure_response( array(
+			'items' => array_slice( $items, ( $page - 1 ) * $per_page, $per_page ),
+			'total' => $total,
+			'pages' => (int) ceil( $total / $per_page ),
+		) );
 	}
 }

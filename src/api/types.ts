@@ -17,6 +17,8 @@ export interface Session {
   user: User;
 }
 
+export type CourseAccess = 'administrator' | 'instructor' | 'moderator' | 'enrolled' | null;
+
 export interface Category {
   id: number;
   name: string;
@@ -41,6 +43,10 @@ export interface CourseSummary {
   instructor: { id: number; name: string; avatar: string | null } | null;
   categories: { id: number; name: string; slug: string }[];
   enrolled: boolean;
+  /** Server-computed rights of the current user on this course. */
+  can_read: boolean;
+  can_edit: boolean;
+  access: CourseAccess;
 }
 
 export interface CurriculumItem {

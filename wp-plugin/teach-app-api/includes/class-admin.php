@@ -69,6 +69,7 @@ class Admin {
 			self::check( function_exists( 'learn_press_get_course' ), 'LearnPress is active', 'Required for courses, curriculum and enrollment.' );
 			self::check( defined( 'ICL_SITEPRESS_VERSION' ), 'WPML is active', 'Optional: used to translate category names.' );
 			self::check( 'wp-config.php' === Auth::secret_source(), 'JWT secret stored in wp-config.php', 'Currently stored in: ' . Auth::secret_source() . '. Recommended: add define( \'TEACH_APP_JWT_SECRET\', \'<64+ random characters>\' ); to wp-config.php.' );
+			self::check( (bool) Access::moderator_role_slugs(), 'Course Moderator role detected', 'Moderators only see the courses you grant them (course edit screen > App access: moderators).' );
 			self::check( is_ssl(), 'Site is served over HTTPS' );
 			?>
 			</tbody></table>

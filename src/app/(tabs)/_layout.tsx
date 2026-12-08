@@ -25,6 +25,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="my-courses"
+        options={{
+          title: t('tabs.myCourses'),
+          tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: t('tabs.profile'),

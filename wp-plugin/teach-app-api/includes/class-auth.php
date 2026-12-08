@@ -186,13 +186,8 @@ class Auth {
 		if ( in_array( 'lp_teacher', $roles, true ) ) {
 			return 'lp_teacher';
 		}
-		$names = wp_roles()->get_names();
-		foreach ( $roles as $slug ) {
-			$label = strtolower( preg_replace( '/[\s_-]+/', '', ( $names[ $slug ] ?? '' ) . '' ) );
-			$slug2 = strtolower( preg_replace( '/[\s_-]+/', '', $slug ) );
-			if ( 'coursemoderator' === $label || 'coursemoderator' === $slug2 ) {
-				return 'moderator';
-			}
+		if ( Access::role_flags( $user )['moderator'] ) {
+			return 'moderator';
 		}
 		return 'student';
 	}

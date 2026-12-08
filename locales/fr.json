@@ -10,7 +10,10 @@
     "free": "Gratuit",
     "currency": "{{value}}"
   },
-  "app": { "name": "TEACH", "tagline": "L'Académie européenne du patrimoine copte" },
+  "app": {
+    "name": "TEACH",
+    "tagline": "L'Académie européenne du patrimoine copte"
+  },
   "auth": {
     "login": "Se connecter",
     "register": "Créer un compte",
@@ -33,7 +36,11 @@
     "weakPassword": "Le mot de passe doit contenir au moins 8 caractères.",
     "required": "Ce champ est obligatoire."
   },
-  "tabs": { "courses": "Cours", "profile": "Profil" },
+  "tabs": {
+    "courses": "Cours",
+    "profile": "Profil",
+    "myCourses": "Mes cours"
+  },
   "catalog": {
     "title": "Cours",
     "searchPlaceholder": "Rechercher un cours",
@@ -57,13 +64,25 @@
     "asVisitor": "Visiteur / Auditeur libre",
     "enrollOnWebsite": "Inscription disponible sur teach.eu.com",
     "enrollFailed": "L'inscription a échoué. Veuillez réessayer.",
-    "notFound": "Ce cours n'est pas disponible."
+    "notFound": "Ce cours n'est pas disponible.",
+    "canEdit": "Vous avez des droits d'édition sur ce cours.",
+    "access": {
+      "administrator": "Accès complet (administrateur)",
+      "instructor": "Votre cours (enseignant)",
+      "moderator": "Cours qui vous est attribué (modérateur)"
+    }
   },
   "profile": {
     "title": "Profil",
     "language": "Langue",
     "role": "Rôle",
-    "restartNote": "L'application va redémarrer pour appliquer le sens de lecture."
+    "restartNote": "L'application va redémarrer pour appliquer le sens de lecture.",
+    "permissions": {
+      "administrator": "Accès complet à tous les cours, sans inscription.",
+      "lp_teacher": "Vous consultez et modifiez vos propres cours.",
+      "moderator": "Vous consultez et modifiez les cours que l'administrateur vous a attribués.",
+      "student": "Vous consultez les cours auxquels vous êtes inscrit."
+    }
   },
   "roles": {
     "administrator": "Administrateur",
@@ -71,5 +90,14 @@
     "moderator": "Modérateur de cours",
     "student": "Étudiant"
   },
-  "languages": { "en": "English", "fr": "Français", "ar": "العربية" }
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "myCourses": {
+    "title": "Mes cours",
+    "empty": "Aucun cours à afficher pour le moment.",
+    "loginPrompt": "Connectez-vous pour voir vos cours."
+  }
 }
