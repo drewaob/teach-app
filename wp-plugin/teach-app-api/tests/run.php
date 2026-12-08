@@ -1,7 +1,7 @@
 <?php
 // Dependency-free tests for the pure logic. Run: php wp-plugin/teach-app-api/tests/run.php
 define( 'TEACH_APP_TESTING', true );
-define( 'MINUTE_IN_SECONDS', 60 );
+defined( 'YEAR_IN_SECONDS' ) || define( 'YEAR_IN_SECONDS', 31536000 );
 
 $GLOBALS['__t'] = array();
 function get_transient( $k ) { return $GLOBALS['__t'][ $k ] ?? false; }
@@ -201,6 +201,23 @@ check( 'notif fr text', false !== strpos( $tx[1], 'ajouté' ) && false !== strpo
 $tx = Notifications::text( 'announcement', array( 'title' => array( 'en' => 'Hello' ), 'body' => array( 'en' => 'B', 'fr' => 'Bf' ) ), 'ar' );
 check( 'announcement falls back to en', $tx[0] === 'Hello' && $tx[1] === 'B' );
 check( 'chat message passthrough', Notifications::text( 'chat.message', array( 'sender' => 'A', 'excerpt' => 'hi' ), 'en' ) === array( 'A', 'hi' ) );
+
+// --- Admissions
+defined( 'YEAR_IN_SECONDS' ) || define( 'YEAR_IN_SECONDS', 31536000 );
+require __DIR__ . '/../includes/class-admissions.php';
+use TeachApp\Admissions;
+check( 'sniff pdf/jpg/png', Admissions::sniff( '%PDF-1.7' ) === 'pdf' && Admissions::sniff( "\xFF\xD8\xFF\xE0" ) === 'jpg' && Admissions::sniff( "\x89PNG\r\n\x1a\nxx" ) === 'png' );
+check( 'sniff rejects php/html', Admissions::sniff( '<?php x' ) === null && Admissions::sniff( '<html>' ) === null );
+check( 'decode file ok', is_array( Admissions::decode_file( array( 'data' => base64_encode( '%PDF-1.4 x' ) ) ) ) );
+check( 'decode file bad type', 'bad_type' === Admissions::decode_file( array( 'data' => base64_encode( '<?php evil' ) ) ) );
+check( 'decode file missing', 'required' === Admissions::decode_file( null ) );
+$good = array( 'username' => 'mina_k', 'email' => 'm@x.org', 'password' => 'longenough1', 'password2' => 'longenough1', 'gender' => 'Male', 'first_name' => 'Mina', 'last_name' => 'K', 'dob' => '1990-05-04', 'address' => '1 St', 'city' => 'Paris', 'country' => 'FR', 'phone' => '+33123', 'employment' => 'Employed', 'terms' => true );
+check( 'validate good', Admissions::validate( $good ) === array() );
+check( 'validate weak pw', isset( Admissions::validate( array_merge( $good, array( 'password' => 'short', 'password2' => 'short' ) ) )['password'] ) );
+check( 'validate mismatch', isset( Admissions::validate( array_merge( $good, array( 'password2' => 'other-other' ) ) )['password2'] ) );
+check( 'validate dob future/invalid', isset( Admissions::validate( array_merge( $good, array( 'dob' => '2999-01-01' ) ) )['dob'] ) && isset( Admissions::validate( array_merge( $good, array( 'dob' => '1990-02-31' ) ) )['dob'] ) );
+check( 'validate terms+country+gender', count( Admissions::validate( array_merge( $good, array( 'terms' => false, 'country' => 'France', 'gender' => 'x' ) ) ) ) === 3 );
+check( 'validate username chars', isset( Admissions::validate( array_merge( $good, array( 'username' => 'a b' ) ) )['username'] ) );
 
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );

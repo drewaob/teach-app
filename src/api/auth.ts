@@ -17,14 +17,33 @@ export async function login(username: string, password: string): Promise<Session
   );
 }
 
-export async function register(name: string, email: string, password: string): Promise<Session> {
-  return toSession(
-    await request<TokenResponse>('/auth/register', {
-      method: 'POST',
-      auth: false,
-      body: { name, email, password },
-    }),
-  );
+export interface ApplyFile {
+  name: string;
+  data: string; // base64
+}
+
+export interface Application {
+  username: string;
+  email: string;
+  password: string;
+  password2: string;
+  gender: string;
+  first_name: string;
+  last_name: string;
+  dob: string;
+  address: string;
+  city: string;
+  country: string;
+  phone: string;
+  employment: string;
+  terms: boolean;
+  id_file: ApplyFile;
+  degree_file: ApplyFile;
+}
+
+/** Submits an admission application. The account stays pending until an administrator approves it. */
+export async function apply(app: Application): Promise<void> {
+  await request('/auth/apply', { method: 'POST', auth: false, body: app });
 }
 
 export async function forgotPassword(email: string): Promise<void> {

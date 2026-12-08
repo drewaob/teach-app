@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       TEACH App API
  * Description:       REST API for the TEACH mobile app: JWT authentication, translated courses (from _teach_i18n), enrollment and push notifications. Reads LearnPress data and never returns locked content.
- * Version:           0.5.0
+ * Version:           0.6.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            TEACH
@@ -14,7 +14,7 @@ namespace TeachApp;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TEACH_APP_API_VERSION', '0.5.0' );
+define( 'TEACH_APP_API_VERSION', '0.6.0' );
 define( 'TEACH_APP_API_NAMESPACE', 'teach-app/v1' );
 define( 'TEACH_APP_API_FILE', __FILE__ );
 
@@ -22,6 +22,7 @@ require_once __DIR__ . '/includes/class-jwt.php';
 require_once __DIR__ . '/includes/class-rate-limiter.php';
 require_once __DIR__ . '/includes/class-i18n-resolver.php';
 require_once __DIR__ . '/includes/class-auth.php';
+require_once __DIR__ . '/includes/class-admissions.php';
 require_once __DIR__ . '/includes/class-access.php';
 require_once __DIR__ . '/includes/class-lesson-parser.php';
 require_once __DIR__ . '/includes/class-db.php';
@@ -49,6 +50,7 @@ add_action(
 	'plugins_loaded',
 	static function () {
 		Auth::init();
+		Admissions::init();
 		Db::maybe_upgrade();
 		Courses::init();
 		Lessons::init();
@@ -61,6 +63,7 @@ add_action(
 		Chat::init();
 		if ( is_admin() ) {
 			Admin::init();
+			Admissions::init_admin();
 			Announcements_Admin::init();
 			Diagnostics::init();
 			Availability::init_admin();

@@ -226,7 +226,7 @@ class Auth {
 		}
 		register_rest_route( $ns, '/auth/register', array(
 			'methods'             => 'POST',
-			'callback'            => array( self::class, 'register' ),
+			'callback'            => array( Admissions::class, 'apply' ),
 			'permission_callback' => '__return_true',
 		) );
 		register_rest_route( $ns, '/auth/refresh', array(
@@ -270,6 +270,9 @@ class Auth {
 		}
 		$user = wp_authenticate( $username, $password );
 		if ( is_wp_error( $user ) || ! ( $user instanceof \WP_User ) ) {
+			if ( is_wp_error( $user ) && in_array( $user->get_error_code(), array( 'teach_pending', 'teach_rejected' ), true ) ) {
+				return new \WP_Error( 'teach_pending' === $user->get_error_code() ? 'pending_approval' : 'rejected', $user->get_error_message(), array( 'status' => 403 ) );
+			}
 			Rate_Limiter::hit( 'login_ip', $ip, $window );
 			Rate_Limiter::hit( 'login_user', $ip . '|' . $id_user, $window );
 			return new \WP_Error( 'invalid_credentials', 'Invalid credentials.', array( 'status' => 401 ) ); // Same answer for unknown user / wrong password.

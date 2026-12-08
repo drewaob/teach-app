@@ -11,6 +11,9 @@ import { spacing } from '@/theme';
 /** Maps an API failure to a translated, user-facing message. */
 export function authErrorMessage(err: unknown, t: (key: string) => string): string {
   if (err instanceof ApiError) {
+    if (err.code === 'pending_approval') return t('auth.pending');
+    if (err.code === 'rejected') return t('auth.rejected');
+    if (err.code === 'username_exists') return t('apply.usernameTaken');
     if (err.status === 429) return t('auth.tooMany');
     if (err.status === 401 || err.status === 403) {
       return err.code === 'registration_disabled' ? t('auth.registerDisabled') : t('auth.invalid');

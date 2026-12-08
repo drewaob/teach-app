@@ -5,8 +5,8 @@ import { useAuth } from '@/stores/auth';
 export class ApiError extends Error {
   status: number;
   code: string;
-  data?: { opens?: number; closes?: number };
-  constructor(status: number, code: string, message: string, data?: { opens?: number; closes?: number }) {
+  data?: { opens?: number; closes?: number; fields?: Record<string, string> };
+  constructor(status: number, code: string, message: string, data?: { opens?: number; closes?: number; fields?: Record<string, string> }) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
