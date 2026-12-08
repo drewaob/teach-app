@@ -52,15 +52,16 @@ class Library {
 		if ( is_wp_error( $terms ) ) {
 			return array();
 		}
-		return array_map( static function ( $t ) {
+		return array_values( array_map( static function ( $t ) {
 			return array( 'id' => (int) $t->term_id, 'name' => Courses::plain( $t->name ), 'slug' => $t->slug, 'parent' => (int) $t->parent, 'count' => (int) $t->count );
-		}, $terms );
+		}, $terms ) );
 	}
 
 	public static function filters() {
 		$out = array();
-		foreach ( array_keys( self::TAXES ) as $k ) {
-			$out[ $k . 's' ] = self::terms( $k );
+		$plural = array( 'shelf' => 'shelves', 'language' => 'languages', 'type' => 'types', 'author' => 'authors', 'subject' => 'subjects' );
+		foreach ( $plural as $k => $key ) {
+			$out[ $key ] = self::terms( $k );
 		}
 		return rest_ensure_response( $out );
 	}

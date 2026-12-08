@@ -172,7 +172,7 @@ export interface Term {
 }
 
 export interface LibraryFilters {
-  shelfs: Term[];
+  shelves: Term[];
   languages: Term[];
   types: Term[];
   authors: Term[];

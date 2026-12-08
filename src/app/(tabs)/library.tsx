@@ -37,7 +37,8 @@ export default function LibraryScreen() {
     getNextPageParam: (last, all) => (all.length < last.pages ? all.length + 1 : undefined),
   });
   const items = useMemo(() => list.data?.pages.flatMap((p) => p.items) ?? [], [list.data]);
-  const topShelves = (filters.data?.shelfs ?? []).filter((s) => s.parent === 0);
+  const asList = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
+  const topShelves = asList(filters.data?.shelves).filter((s) => s.parent === 0);
 
   return (
     <Screen>
@@ -47,7 +48,7 @@ export default function LibraryScreen() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, gap: spacing.sm }}>
         <Chip label={t('library.allTypes')} selected={type === undefined} onPress={() => setType(undefined)} />
-        {(filters.data?.types ?? []).map((x) => (
+        {asList(filters.data?.types).map((x) => (
           <Chip key={x.id} label={x.name} selected={type === x.id} onPress={() => setType(x.id)} />
         ))}
       </ScrollView>
@@ -59,7 +60,7 @@ export default function LibraryScreen() {
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm }}>
         <Chip label={t('library.language')} selected={language === undefined} onPress={() => setLanguage(undefined)} />
-        {(filters.data?.languages ?? []).map((x) => (
+        {asList(filters.data?.languages).map((x) => (
           <Chip key={x.id} label={x.name} selected={language === x.id} onPress={() => setLanguage(x.id)} />
         ))}
       </ScrollView>
