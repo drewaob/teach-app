@@ -11,8 +11,20 @@ defined( 'ABSPATH' ) || defined( 'TEACH_APP_TESTING' ) || exit;
 
 class Cors {
 	public static function init() {
-		add_filter( 'rest_pre_serve_request', array( self::class, 'headers' ), 5, 4 );
+		// WordPress core only allows its own request headers: add ours so browsers may send the session token.
+		add_filter( 'rest_allowed_cors_headers', array( self::class, 'allow_header' ) );
+		// Priority 20: runs after core's rest_send_cors_headers (10), so a listed origin is not overridden.
+		add_filter( 'rest_pre_serve_request', array( self::class, 'headers' ), 20, 4 );
 		add_action( 'rest_api_init', array( self::class, 'preflight' ), 1 );
+	}
+
+	/** Pure: adds X-Teach-Token to the list of allowed request headers. */
+	public static function allow_header( $headers ) {
+		$headers = (array) $headers;
+		if ( ! in_array( 'X-Teach-Token', $headers, true ) ) {
+			$headers[] = 'X-Teach-Token';
+		}
+		return $headers;
 	}
 
 	/** Pure: returns the origin when it is allowed, else ''. */

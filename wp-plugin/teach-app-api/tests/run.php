@@ -241,6 +241,7 @@ check( 'cors allows listed https', Cors::allowed( 'https://drewaob.github.io', $
 check( 'cors allows localhost', Cors::allowed( 'http://localhost:8081', $list ) === 'http://localhost:8081' );
 check( 'cors rejects unlisted', Cors::allowed( 'https://other.io', $list ) === '' );
 check( 'cors rejects non-local http even if listed', Cors::allowed( 'http://evil.com', $list ) === '' );
+check( 'cors allows token header', in_array( 'X-Teach-Token', Cors::allow_header( array( 'Authorization' ) ), true ) && count( Cors::allow_header( array( 'X-Teach-Token' ) ) ) === 1 );
 check( 'cors empty list', Cors::allowed( 'https://drewaob.github.io', '' ) === '' );
 
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
