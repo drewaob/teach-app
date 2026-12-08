@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 
 import { fetchLive } from '@/api/live';
 import type { LiveSession } from '@/api/types';
-import { ErrorState, LoadingState, Text } from '@/components/ui';
+import { useRouter } from 'expo-router';
+import { Button, ErrorState, LoadingState, Text } from '@/components/ui';
 import { remindersEnabled, setRemindersEnabled, syncReminders } from '@/lib/reminders';
 import { decodeEntities } from '@/lib/text';
 import { useAuth } from '@/stores/auth';
@@ -16,6 +17,7 @@ export function LiveClasses() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const session = useAuth((s) => s.session);
+  const router = useRouter();
   const [remind, setRemind] = useState(false);
   const [denied, setDenied] = useState(false);
   const q = useQuery({ queryKey: ['live', session?.user.id], queryFn: () => fetchLive(30), enabled: !!session, refetchInterval: 60_000 });
@@ -70,7 +72,12 @@ export function LiveClasses() {
           </View>
         )
       }
-      ListEmptyComponent={<Text muted style={{ textAlign: 'center' }}>{t('events.liveEmpty')}</Text>}
+      ListEmptyComponent={
+        <View style={{ gap: spacing.md, alignItems: 'center' }}>
+          <Text muted style={{ textAlign: 'center' }}>{t('events.liveEmpty')}</Text>
+          {session.user.role === 'administrator' ? <Button label={t('events.scheduleLive')} variant="accent" onPress={() => router.push('/admin/live-edit')} /> : null}
+        </View>
+      }
       renderSectionHeader={({ section }) => (
         <Text variant="heading" style={{ marginTop: spacing.sm, textTransform: 'capitalize' }}>{section.title}</Text>
       )}
