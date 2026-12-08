@@ -39,7 +39,11 @@
   "tabs": {
     "courses": "Cours",
     "profile": "Profil",
-    "myCourses": "Mes cours"
+    "myCourses": "Mes cours",
+    "library": "Bibliothèque",
+    "events": "Événements",
+    "chat": "Messages",
+    "home": "Accueil"
   },
   "catalog": {
     "title": "Cours",
@@ -151,5 +155,29 @@
     "wrong": "Incorrect",
     "unanswered": "Quitter ? Vos réponses seront perdues.",
     "review": "Correction"
+  },
+  "library": {
+    "title": "Bibliothèque Copte",
+    "searchPlaceholder": "Rechercher un titre ou un auteur",
+    "allTypes": "Tout",
+    "allShelves": "Tous les rayons",
+    "language": "Langue",
+    "empty": "Aucune ressource trouvée.",
+    "files": "Fichiers",
+    "noFiles": "Aucun fichier disponible pour cette ressource.",
+    "by": "Par {{authors}}",
+    "play": "Lecture",
+    "pause": "Pause"
+  },
+  "events": {
+    "title": "Événements",
+    "upcoming": "À venir",
+    "past": "Passés",
+    "empty": "Aucun événement.",
+    "allDay": "Toute la journée",
+    "where": "Lieu",
+    "moreInfo": "Plus d'informations",
+    "from": "Du",
+    "to": "au"
   }
 }

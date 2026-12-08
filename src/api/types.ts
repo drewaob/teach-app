@@ -157,3 +157,53 @@ export interface QuizResult {
   recorded: boolean;
   review?: { question_id: number; correct: boolean; correct_answers: number[]; given: number[]; explanation: string }[];
 }
+
+export interface Term {
+  id: number;
+  name: string;
+  slug: string;
+  parent: number;
+  count: number;
+}
+
+export interface LibraryFilters {
+  shelfs: Term[];
+  languages: Term[];
+  types: Term[];
+  authors: Term[];
+  subjects: Term[];
+}
+
+export interface LibraryItem {
+  id: number;
+  title: string;
+  image: string | null;
+  type: string | null;
+  language: string | null;
+  shelf: string | null;
+  authors: string[];
+}
+
+export interface LibraryItemDetail extends LibraryItem {
+  html: string;
+  media: MediaBlock[];
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  pages: number;
+}
+
+export interface EventItem {
+  id: number;
+  title: string;
+  image: string | null;
+  start: string;
+  end: string;
+  all_day: boolean;
+  timezone: string;
+  venue: { name: string; address: string } | null;
+  html?: string;
+  url?: string | null;
+}

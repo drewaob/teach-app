@@ -39,7 +39,11 @@
   "tabs": {
     "courses": "Courses",
     "profile": "Profile",
-    "myCourses": "My courses"
+    "myCourses": "My courses",
+    "library": "Library",
+    "events": "Events",
+    "chat": "Messages",
+    "home": "Home"
   },
   "catalog": {
     "title": "Courses",
@@ -151,5 +155,29 @@
     "wrong": "Incorrect",
     "unanswered": "Leave? Your answers will be lost.",
     "review": "Review"
+  },
+  "library": {
+    "title": "Coptic Library",
+    "searchPlaceholder": "Search title or author",
+    "allTypes": "All",
+    "allShelves": "All shelves",
+    "language": "Language",
+    "empty": "No resources found.",
+    "files": "Files",
+    "noFiles": "No file available for this resource.",
+    "by": "By {{authors}}",
+    "play": "Play",
+    "pause": "Pause"
+  },
+  "events": {
+    "title": "Events",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "empty": "No events.",
+    "allDay": "All day",
+    "where": "Location",
+    "moreInfo": "More information",
+    "from": "From",
+    "to": "to"
   }
 }

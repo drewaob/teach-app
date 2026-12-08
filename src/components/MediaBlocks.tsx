@@ -11,6 +11,7 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { useTranslation } from 'react-i18next';
 
 import type { MediaBlock } from '@/api/types';
+import { AudioPlayer } from '@/components/AudioPlayer';
 import { ErrorText, Text } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
 
@@ -106,6 +107,8 @@ export function MediaBlocks({ media }: { media: MediaBlock[] }) {
             return <YoutubePlayer key={key} height={((width - spacing.lg * 2) * 9) / 16} width={width - spacing.lg * 2} videoId={m.id ?? ''} />;
           case 'video':
             return <Video key={key} url={m.url} />;
+          case 'audio':
+            return <AudioPlayer key={key} url={m.url} title={m.title || 'Audio'} />;
           case 'vimeo':
             return <Vimeo key={key} url={m.url} />;
           default:

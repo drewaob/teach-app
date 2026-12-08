@@ -29,6 +29,9 @@ require_once __DIR__ . '/includes/class-courses.php';
 require_once __DIR__ . '/includes/class-lessons.php';
 require_once __DIR__ . '/includes/class-quiz-grader.php';
 require_once __DIR__ . '/includes/class-quizzes.php';
+require_once __DIR__ . '/includes/class-search-aliases.php';
+require_once __DIR__ . '/includes/class-library.php';
+require_once __DIR__ . '/includes/class-events.php';
 require_once __DIR__ . '/includes/class-course-access-admin.php';
 require_once __DIR__ . '/includes/class-admin.php';
 
@@ -43,6 +46,8 @@ add_action(
 		Courses::init();
 		Lessons::init();
 		Quizzes::init();
+		Library::init();
+		Events::init();
 		if ( is_admin() ) {
 			Admin::init();
 			Course_Access_Admin::init();

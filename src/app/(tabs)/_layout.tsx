@@ -25,6 +25,20 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="library"
+        options={{
+          title: t('tabs.library'),
+          tabBarIcon: ({ color, size }) => <Ionicons name="library-outline" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="events"
+        options={{
+          title: t('tabs.events'),
+          tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="my-courses"
         options={{
           title: t('tabs.myCourses'),

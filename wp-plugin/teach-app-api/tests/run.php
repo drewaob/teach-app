@@ -153,5 +153,15 @@ $m = P::parse( '<div><p><a href="https://x.com/l1.pdf">Lecture 1</a></p><p><a hr
 check( 'anchor rows extracted', count( $m['media'] ) === 2 && $m['media'][1]['type'] === 'link' && $m['media'][1]['title'] === 'Lecture 2' );
 check( 'anchor rows removed from html', false === strpos( $m['html'], 'Lecture 1' ) && false !== strpos( $m['html'], 'this reference' ) );
 
+// --- Search aliases
+require __DIR__ . '/../includes/class-search-aliases.php';
+use TeachApp\Search_Aliases as SA;
+check( 'alias en->ar', in_array( 'شنودة', SA::variants( 'Shenouda' ), true ) );
+check( 'alias fr->en', in_array( 'shenouda', array_map( 'strtolower', SA::variants( 'Chenouda' ) ), true ) );
+check( 'alias ar->fr', in_array( 'chenouda', SA::variants( 'شنودة' ), true ) );
+check( 'alias unknown keeps term', SA::variants( 'Zzz' ) === array( 'Zzz' ) );
+check( 'alias empty', SA::variants( '  ' ) === array() );
+check( 'alias hamza normalised', in_array( 'أثناسيوس', SA::variants( 'اثناسيوس' ), true ) );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );
