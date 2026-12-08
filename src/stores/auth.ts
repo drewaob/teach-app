@@ -1,7 +1,7 @@
-import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 
 import type { Session, User } from '@/api/types';
+import { secureDelete, secureGet, secureSet } from '@/lib/secure';
 
 const KEY = 'teach.session';
 
@@ -17,9 +17,9 @@ interface AuthState {
 
 async function persist(session: Session | null) {
   if (session) {
-    await SecureStore.setItemAsync(KEY, JSON.stringify(session));
+    await secureSet(KEY, JSON.stringify(session));
   } else {
-    await SecureStore.deleteItemAsync(KEY);
+    await secureDelete(KEY);
   }
 }
 
@@ -28,7 +28,7 @@ export const useAuth = create<AuthState>((set, get) => ({
   session: null,
   hydrate: async () => {
     try {
-      const raw = await SecureStore.getItemAsync(KEY);
+      const raw = await secureGet(KEY);
       set({ session: raw ? (JSON.parse(raw) as Session) : null, hydrated: true });
     } catch {
       set({ session: null, hydrated: true });

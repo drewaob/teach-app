@@ -233,5 +233,15 @@ check( 'live clean errors', isset( $e['title'], $e['start'], $e['zoom'] ) );
 $tx = Notifications::text( 'live.scheduled', array( 't' => 'Cours', 's' => '2026-03-02 19:00' ), 'fr' );
 check( 'live notif fr', false !== strpos( $tx[1], 'prévu' ) );
 
+// --- CORS
+require __DIR__ . '/../includes/class-cors.php';
+use TeachApp\Cors;
+$list = "https://drewaob.github.io\nhttp://localhost:8081\nhttp://evil.com";
+check( 'cors allows listed https', Cors::allowed( 'https://drewaob.github.io', $list ) === 'https://drewaob.github.io' );
+check( 'cors allows localhost', Cors::allowed( 'http://localhost:8081', $list ) === 'http://localhost:8081' );
+check( 'cors rejects unlisted', Cors::allowed( 'https://other.io', $list ) === '' );
+check( 'cors rejects non-local http even if listed', Cors::allowed( 'http://evil.com', $list ) === '' );
+check( 'cors empty list', Cors::allowed( 'https://drewaob.github.io', '' ) === '' );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );

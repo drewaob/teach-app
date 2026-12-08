@@ -3,7 +3,7 @@ import { DevSettings, I18nManager } from 'react-native';
 import { initReactI18next } from 'react-i18next';
 import * as Localization from 'expo-localization';
 import * as Updates from 'expo-updates';
-import Storage from 'expo-sqlite/kv-store';
+import Storage from '@/lib/kv';
 
 import en from '../../locales/en.json';
 import fr from '../../locales/fr.json';
