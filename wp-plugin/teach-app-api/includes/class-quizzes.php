@@ -146,6 +146,7 @@ class Quizzes {
 				$unsupported++;
 			}
 		}
+		$window = Availability::status( $post->ID, $course_id );
 		$left = $s['max_attempts'] < 0 ? null : max( 0, $s['max_attempts'] - count( $attempts ) );
 		return rest_ensure_response( array(
 			'id'              => $post->ID,
@@ -161,7 +162,10 @@ class Quizzes {
 			'passed'          => $attempts && $best >= $s['passing'],
 			// Question types the app cannot render yet (e.g. fill in the blanks): the exam is then taken on the website.
 			'supported'       => 0 === $unsupported && count( $qs ) > 0,
-			'can_attempt'     => (bool) $uid && ( null === $left || $left > 0 ),
+			'can_attempt'     => (bool) $uid && ( null === $left || $left > 0 ) && ( 'enrolled' !== $access['reason'] || ! $window['state'] ),
+			'availability'    => ( 'enrolled' === $access['reason'] ) ? $window['state'] : null,
+			'opens_at'        => $window['opens'] ? gmdate( 'c', $window['opens'] ) : null,
+			'closes_at'       => $window['closes'] ? gmdate( 'c', $window['closes'] ) : null,
 		) );
 	}
 
@@ -170,7 +174,11 @@ class Quizzes {
 		if ( is_wp_error( $loaded ) ) {
 			return $loaded;
 		}
-		list( $post, , $access ) = $loaded;
+		list( $post, $course_id, $access ) = $loaded;
+		$gate = Availability::gate( $post->ID, $course_id );
+		if ( $gate ) {
+			return $gate;
+		}
 		$uid = get_current_user_id();
 		$s   = self::settings( $post->ID );
 		$qs  = self::questions( $post->ID );
@@ -213,6 +221,10 @@ class Quizzes {
 		}
 		list( $post, $course_id, $access ) = $loaded;
 		$uid     = get_current_user_id();
+		$closed  = Availability::gate( $post->ID, $course_id );
+		if ( $closed && 'closed' !== $closed->get_error_code() ) {
+			return $closed; // Closing while someone is mid-exam is tolerated: only the timer ends an attempt.
+		}
 		$key     = self::session_key( $uid, $post->ID );
 		$session = get_transient( $key );
 		if ( ! $session ) {

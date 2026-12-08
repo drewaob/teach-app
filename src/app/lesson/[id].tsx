@@ -31,11 +31,18 @@ export default function LessonScreen() {
 
   if (query.isLoading) return <LoadingState />;
   if (query.error instanceof ApiError && query.error.status === 403) {
+    const e = query.error;
+    const fmtD = (ts?: number) => (ts ? new Date(ts * 1000).toLocaleString(i18n.language) : '');
+    const text =
+      e.code === 'not_open' ? t('lesson.notOpen', { date: fmtD(e.data?.opens) })
+      : e.code === 'closed' ? t('lesson.closedOn', { date: fmtD(e.data?.closes) })
+      : e.code === 'restricted' ? t('lesson.restricted')
+      : t('lesson.locked');
     return (
       <View style={{ flex: 1, padding: spacing.lg, justifyContent: 'center', gap: spacing.md, backgroundColor: colors.bg }}>
         <Stack.Screen options={{ title: '' }} />
         <Text variant="heading" style={{ textAlign: 'center' }}>
-          {t('lesson.locked')}
+          {text}
         </Text>
       </View>
     );

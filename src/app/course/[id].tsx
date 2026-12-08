@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
 import { enrollInCourse, fetchCourse } from '@/api/courses';
 import type { CourseDetail, RegisterAs } from '@/api/types';
+import { MediaBlocks } from '@/components/MediaBlocks';
 import { HtmlContent } from '@/components/HtmlContent';
 import { Button, Chip, ErrorState, ErrorText, LoadingState, Text } from '@/components/ui';
 import { accessLabelKey } from '@/lib/access';
@@ -147,7 +148,9 @@ export default function CourseScreen() {
 
           {tab === 'overview' ? (
             <View style={{ padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-              {course.html ? <HtmlContent html={course.html} padding={spacing.lg + spacing.md} /> : <Text muted>{t('course.noOverview')}</Text>}
+              {course.html ? <HtmlContent html={course.html} padding={spacing.lg + spacing.md} /> : !course.resources?.length ? <Text muted>{t('course.noOverview')}</Text> : null}
+              {course.intro_media?.length ? <View style={{ marginTop: spacing.md }}><MediaBlocks media={course.intro_media} /></View> : null}
+              {course.resources?.length ? <View style={{ marginTop: spacing.md }}><MediaBlocks media={course.resources} /></View> : null}
             </View>
           ) : (
             <Curriculum course={course} closed={closed} onToggle={(sid) => setClosed((c) => ({ ...c, [sid]: !c[sid] }))} onOpen={openItem} />

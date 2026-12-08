@@ -70,6 +70,8 @@ export interface CourseDetail extends CourseSummary {
   sections: CurriculumSection[];
   lessons_count: number;
   progress?: Progress;
+  resources?: MediaBlock[];
+  intro_media?: MediaBlock[];
   /** True only for free courses: enrollment can be completed in the app. */
   can_enroll_in_app: boolean;
 }
@@ -130,6 +132,9 @@ export interface QuizInfo {
   passed: boolean;
   supported: boolean;
   can_attempt: boolean;
+  availability: 'not_open' | 'closed' | 'restricted' | null;
+  opens_at: string | null;
+  closes_at: string | null;
 }
 
 export interface QuizQuestion {
@@ -206,4 +211,41 @@ export interface EventItem {
   venue: { name: string; address: string } | null;
   html?: string;
   url?: string | null;
+}
+
+export interface ProfileData {
+  id: number;
+  first_name: string;
+  last_name: string;
+  display_name: string;
+  email: string;
+  bio: string;
+  avatar: string | null;
+  has_avatar: boolean;
+}
+
+export interface GradeQuiz {
+  id: number;
+  title: string;
+  attempts: number;
+  best_percent: number | null;
+  completed: boolean;
+}
+
+export interface GradeCourse {
+  course_id: number;
+  title: string;
+  status: string;
+  result: string;
+  progress: Progress;
+  started: string | null;
+  finished: string | null;
+  quizzes: GradeQuiz[];
+}
+
+export interface CertificateItem {
+  course_id: number;
+  title: string;
+  finished: string | null;
+  url: string | null;
 }

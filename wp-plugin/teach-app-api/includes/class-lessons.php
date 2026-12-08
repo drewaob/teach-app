@@ -96,6 +96,10 @@ class Lessons {
 		if ( ! self::can_open( $course_id, $id ) ) {
 			return new \WP_Error( 'locked', 'Enroll in this course to open this lesson.', array( 'status' => 403 ) );
 		}
+		$gate = Availability::gate( $id, $course_id );
+		if ( $gate ) {
+			return $gate;
+		}
 		$html   = do_shortcode( wpautop( $post->post_content ) );
 		$parsed = Lesson_Parser::parse( $html );
 		$items  = self::ordered_items( $course_id );

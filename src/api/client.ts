@@ -5,11 +5,13 @@ import { useAuth } from '@/stores/auth';
 export class ApiError extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string, message: string) {
+  data?: { opens?: number; closes?: number };
+  constructor(status: number, code: string, message: string, data?: { opens?: number; closes?: number }) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -91,8 +93,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     data = null;
   }
   if (!res.ok) {
-    const err = (data ?? {}) as { code?: string; message?: string };
-    throw new ApiError(res.status, err.code ?? 'http_error', err.message ?? res.statusText);
+    const err = (data ?? {}) as { code?: string; message?: string; data?: { opens?: number; closes?: number } };
+    throw new ApiError(res.status, err.code ?? 'http_error', err.message ?? res.statusText, err.data);
   }
   return data as T;
 }

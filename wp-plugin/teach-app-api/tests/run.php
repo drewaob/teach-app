@@ -163,5 +163,14 @@ check( 'alias unknown keeps term', SA::variants( 'Zzz' ) === array( 'Zzz' ) );
 check( 'alias empty', SA::variants( '  ' ) === array() );
 check( 'alias hamza normalised', in_array( 'أثناسيوس', SA::variants( 'اثناسيوس' ), true ) );
 
+// --- Availability window
+require __DIR__ . '/../includes/class-availability.php';
+use TeachApp\Availability as AV;
+check( 'window open', AV::window( 100, 200, 150 ) === null );
+check( 'window not yet open', AV::window( 100, 200, 50 ) === 'not_open' );
+check( 'window closed', AV::window( 100, 200, 250 ) === 'closed' );
+check( 'window no limits', AV::window( 0, 0, 250 ) === null );
+check( 'window only closes', AV::window( 0, 200, 150 ) === null && AV::window( 0, 200, 201 ) === 'closed' );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );

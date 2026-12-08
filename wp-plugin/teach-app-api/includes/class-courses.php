@@ -336,7 +336,15 @@ class Courses {
 		$data                    = self::summary( $post, $lang, $i18n );
 		list( $sections, $count ) = self::curriculum( $post->ID, $lang, $i18n );
 		$original_html           = wp_kses_post( wpautop( $post->post_content ) );
-		$data['html']            = wp_kses_post( I18n_Resolver::html( $i18n, $lang, $original_html ) );
+		// Files / links of the presentation (programme PDFs...) become native rows instead of dead text.
+		$parsed                  = Lesson_Parser::parse( I18n_Resolver::html( $i18n, $lang, $original_html ) );
+		$data['html']            = wp_kses_post( $parsed['html'] );
+		$data['resources']       = array_values( array_filter( $parsed['media'], static function ( $m ) {
+			return in_array( $m['type'], array( 'pdf', 'drive', 'file', 'link', 'audio' ), true );
+		} ) );
+		$data['intro_media']     = array_values( array_filter( $parsed['media'], static function ( $m ) {
+			return in_array( $m['type'], array( 'youtube', 'vimeo', 'video' ), true );
+		} ) );
 		$access = Access::for_course( $post->ID );
 		if ( $access['read'] ) {
 			$done = Lessons::completed_ids( $post->ID, get_current_user_id() );

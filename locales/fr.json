@@ -126,7 +126,12 @@
     "media": "Ressources",
     "completeFailed": "Impossible d'enregistrer votre progression.",
     "progress": "{{done}} sur {{total}} terminées",
-    "signIn": "Connectez-vous pour ouvrir cette leçon."
+    "signIn": "Connectez-vous pour ouvrir cette leçon.",
+    "notOpen": "Cet élément ouvre le {{date}}.",
+    "closedOn": "Cet élément a fermé le {{date}}.",
+    "restricted": "Cet élément n'est pas encore disponible.",
+    "opensAt": "Ouverture : {{date}}",
+    "closesAt": "Fermeture : {{date}}"
   },
   "quiz": {
     "questions": "{{count}} questions",
@@ -154,7 +159,12 @@
     "correct": "Correct",
     "wrong": "Incorrect",
     "unanswered": "Quitter ? Vos réponses seront perdues.",
-    "review": "Correction"
+    "review": "Correction",
+    "notOpen": "Cet élément ouvre le {{date}}.",
+    "closedOn": "Cet élément a fermé le {{date}}.",
+    "restricted": "Cet élément n'est pas encore disponible.",
+    "opensAt": "Ouverture : {{date}}",
+    "closesAt": "Fermeture : {{date}}"
   },
   "library": {
     "title": "Bibliothèque Copte",
@@ -179,5 +189,44 @@
     "moreInfo": "Plus d'informations",
     "from": "Du",
     "to": "au"
+  },
+  "account": {
+    "editProfile": "Modifier le profil",
+    "myCourses": "Mes cours",
+    "grades": "Mes notes",
+    "certificates": "Certificats",
+    "changePassword": "Changer le mot de passe",
+    "deleteAccount": "Supprimer mon compte",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "displayName": "Nom affiché",
+    "email": "E-mail",
+    "bio": "À propos de moi",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "saveFailed": "Enregistrement impossible. Veuillez réessayer.",
+    "changePhoto": "Changer la photo",
+    "removePhoto": "Supprimer la photo",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe (10 caractères min.)",
+    "passwordChanged": "Mot de passe modifié.",
+    "passwordFailed": "Impossible de changer le mot de passe. Vérifiez votre mot de passe actuel.",
+    "emailNeedsPassword": "Saisissez votre mot de passe actuel pour changer d'e-mail.",
+    "deleteWarning": "Cette action supprime définitivement votre compte, vos inscriptions et votre progression. Elle est irréversible.",
+    "deleteConfirm": "Supprimer définitivement",
+    "deleteFailed": "Suppression impossible. Vérifiez votre mot de passe, ou contactez l'administration si vous faites partie de l'équipe.",
+    "progress": "Progression",
+    "result": "Résultat",
+    "passed": "Réussi",
+    "failed": "Non réussi",
+    "inProgress": "En cours",
+    "finished": "Terminé",
+    "noGrades": "Aucune note pour le moment.",
+    "attempts": "{{count}} tentatives",
+    "bestScore": "Meilleure : {{percent}} %",
+    "noCertificates": "Aucun certificat pour le moment. Terminez un cours pour en obtenir un.",
+    "certificateOnSite": "À télécharger sur teach.eu.com",
+    "openCertificate": "Ouvrir le certificat",
+    "notifications": "Notifications"
   }
 }

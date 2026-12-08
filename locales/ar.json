@@ -126,7 +126,12 @@
     "media": "الموارد",
     "completeFailed": "تعذّر حفظ تقدّمك.",
     "progress": "اكتمل {{done}} من {{total}}",
-    "signIn": "سجّل الدخول لفتح هذا الدرس."
+    "signIn": "سجّل الدخول لفتح هذا الدرس.",
+    "notOpen": "يُفتح هذا العنصر في {{date}}.",
+    "closedOn": "أُغلق هذا العنصر في {{date}}.",
+    "restricted": "هذا العنصر غير متاح بعد.",
+    "opensAt": "الفتح: {{date}}",
+    "closesAt": "الإغلاق: {{date}}"
   },
   "quiz": {
     "questions": "{{count}} أسئلة",
@@ -154,7 +159,12 @@
     "correct": "صحيح",
     "wrong": "خطأ",
     "unanswered": "هل تريد المغادرة؟ ستفقد إجاباتك.",
-    "review": "المراجعة"
+    "review": "المراجعة",
+    "notOpen": "يُفتح هذا العنصر في {{date}}.",
+    "closedOn": "أُغلق هذا العنصر في {{date}}.",
+    "restricted": "هذا العنصر غير متاح بعد.",
+    "opensAt": "الفتح: {{date}}",
+    "closesAt": "الإغلاق: {{date}}"
   },
   "library": {
     "title": "المكتبة القبطية",
@@ -179,5 +189,44 @@
     "moreInfo": "مزيد من المعلومات",
     "from": "من",
     "to": "إلى"
+  },
+  "account": {
+    "editProfile": "تعديل الملف الشخصي",
+    "myCourses": "دوراتي",
+    "grades": "درجاتي",
+    "certificates": "الشهادات",
+    "changePassword": "تغيير كلمة المرور",
+    "deleteAccount": "حذف حسابي",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "displayName": "الاسم المعروض",
+    "email": "البريد الإلكتروني",
+    "bio": "نبذة عني",
+    "save": "حفظ",
+    "saved": "تم الحفظ.",
+    "saveFailed": "تعذّر الحفظ. يرجى المحاولة مرة أخرى.",
+    "changePhoto": "تغيير الصورة",
+    "removePhoto": "حذف الصورة",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة (10 أحرف على الأقل)",
+    "passwordChanged": "تم تغيير كلمة المرور.",
+    "passwordFailed": "تعذّر تغيير كلمة المرور. تحقق من كلمة المرور الحالية.",
+    "emailNeedsPassword": "أدخل كلمة المرور الحالية لتغيير بريدك الإلكتروني.",
+    "deleteWarning": "سيؤدي هذا إلى حذف حسابك وتسجيلاتك وتقدّمك نهائيًا. لا يمكن التراجع عن ذلك.",
+    "deleteConfirm": "حذف نهائي",
+    "deleteFailed": "تعذّر حذف الحساب. تحقق من كلمة المرور أو اتصل بالإدارة إذا كنت من الطاقم.",
+    "progress": "التقدّم",
+    "result": "النتيجة",
+    "passed": "ناجح",
+    "failed": "غير ناجح",
+    "inProgress": "قيد التقدّم",
+    "finished": "منتهية",
+    "noGrades": "لا توجد درجات بعد.",
+    "attempts": "{{count}} محاولات",
+    "bestScore": "الأفضل: {{percent}}٪",
+    "noCertificates": "لا توجد شهادات بعد. أنهِ دورة لتحصل على واحدة.",
+    "certificateOnSite": "للتنزيل من teach.eu.com",
+    "openCertificate": "فتح الشهادة",
+    "notifications": "الإشعارات"
   }
 }

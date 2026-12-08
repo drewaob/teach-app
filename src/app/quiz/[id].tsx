@@ -172,7 +172,8 @@ export default function QuizScreen() {
   }
 
   const minutes = Math.round(quiz.duration / 60);
-  const blocked = !session ? t('quiz.signIn') : !quiz.supported ? t('quiz.onWebsite') : !quiz.can_attempt ? t('quiz.noAttempts') : null;
+  const fmtD = (iso: string | null) => (iso ? new Date(iso).toLocaleString(i18n.language) : '');
+  const blocked = quiz.availability === 'not_open' ? t('quiz.notOpen', { date: fmtD(quiz.opens_at) }) : quiz.availability === 'closed' ? t('quiz.closedOn', { date: fmtD(quiz.closes_at) }) : quiz.availability === 'restricted' ? t('quiz.restricted') : !session ? t('quiz.signIn') : !quiz.supported ? t('quiz.onWebsite') : !quiz.can_attempt ? t('quiz.noAttempts') : null;
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
       <Stack.Screen options={{ title: decodeEntities(quiz.title) }} />
@@ -182,6 +183,8 @@ export default function QuizScreen() {
         <Text>{quiz.duration > 0 ? t('quiz.timeLimit', { minutes }) : t('quiz.noLimit')}</Text>
         <Text>{t('quiz.passing', { percent: quiz.passing })}</Text>
         {quiz.attempts_left !== null ? <Text>{t('quiz.attemptsLeft', { count: quiz.attempts_left })}</Text> : null}
+        {quiz.opens_at ? <Text>{t('quiz.opensAt', { date: fmtD(quiz.opens_at) })}</Text> : null}
+        {quiz.closes_at ? <Text>{t('quiz.closesAt', { date: fmtD(quiz.closes_at) })}</Text> : null}
         {quiz.best_percent !== null ? <Text>{t('quiz.best', { percent: quiz.best_percent })}</Text> : null}
       </Card>
       {timedOut ? <ErrorText>{t('quiz.timeOver')}</ErrorText> : null}

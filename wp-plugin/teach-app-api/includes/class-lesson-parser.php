@@ -113,6 +113,21 @@ class Lesson_Parser {
 		}
 		$remove = array();
 
+		// <details>/<summary> accordions (not rendered by the app): flatten into a heading + its content.
+		foreach ( iterator_to_array( $dom->getElementsByTagName( 'details' ) ) as $det ) {
+			$div = $dom->createElement( 'div' );
+			foreach ( iterator_to_array( $det->childNodes ) as $child ) {
+				if ( 'summary' === strtolower( $child->nodeName ) ) {
+					$h = $dom->createElement( 'h3' );
+					$h->appendChild( $dom->createTextNode( trim( $child->textContent ) ) );
+					$div->appendChild( $h );
+				} else {
+					$div->appendChild( $child );
+				}
+			}
+			$det->parentNode->replaceChild( $div, $det );
+		}
+
 		foreach ( iterator_to_array( $dom->getElementsByTagName( 'iframe' ) ) as $node ) {
 			$src   = $node->getAttribute( 'src' ) ?: $node->getAttribute( 'data-src' );
 			$title = $node->getAttribute( 'title' );

@@ -26,12 +26,14 @@ require_once __DIR__ . '/includes/class-access.php';
 require_once __DIR__ . '/includes/class-lesson-parser.php';
 require_once __DIR__ . '/includes/class-db.php';
 require_once __DIR__ . '/includes/class-courses.php';
+require_once __DIR__ . '/includes/class-availability.php';
 require_once __DIR__ . '/includes/class-lessons.php';
 require_once __DIR__ . '/includes/class-quiz-grader.php';
 require_once __DIR__ . '/includes/class-quizzes.php';
 require_once __DIR__ . '/includes/class-search-aliases.php';
 require_once __DIR__ . '/includes/class-library.php';
 require_once __DIR__ . '/includes/class-events.php';
+require_once __DIR__ . '/includes/class-profile.php';
 require_once __DIR__ . '/includes/class-course-access-admin.php';
 require_once __DIR__ . '/includes/class-admin.php';
 
@@ -48,8 +50,10 @@ add_action(
 		Quizzes::init();
 		Library::init();
 		Events::init();
+		Profile::init();
 		if ( is_admin() ) {
 			Admin::init();
+			Availability::init_admin();
 			Course_Access_Admin::init();
 		}
 	}

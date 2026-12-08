@@ -126,7 +126,12 @@
     "media": "Resources",
     "completeFailed": "Could not save your progress.",
     "progress": "{{done}} of {{total}} completed",
-    "signIn": "Sign in to open this lesson."
+    "signIn": "Sign in to open this lesson.",
+    "notOpen": "This item opens on {{date}}.",
+    "closedOn": "This item closed on {{date}}.",
+    "restricted": "This item is not available yet.",
+    "opensAt": "Opens: {{date}}",
+    "closesAt": "Closes: {{date}}"
   },
   "quiz": {
     "questions": "{{count}} questions",
@@ -154,7 +159,12 @@
     "correct": "Correct",
     "wrong": "Incorrect",
     "unanswered": "Leave? Your answers will be lost.",
-    "review": "Review"
+    "review": "Review",
+    "notOpen": "This item opens on {{date}}.",
+    "closedOn": "This item closed on {{date}}.",
+    "restricted": "This item is not available yet.",
+    "opensAt": "Opens: {{date}}",
+    "closesAt": "Closes: {{date}}"
   },
   "library": {
     "title": "Coptic Library",
@@ -179,5 +189,44 @@
     "moreInfo": "More information",
     "from": "From",
     "to": "to"
+  },
+  "account": {
+    "editProfile": "Edit profile",
+    "myCourses": "My courses",
+    "grades": "My grades",
+    "certificates": "Certificates",
+    "changePassword": "Change password",
+    "deleteAccount": "Delete my account",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "displayName": "Display name",
+    "email": "E-mail",
+    "bio": "About me",
+    "save": "Save",
+    "saved": "Saved.",
+    "saveFailed": "Could not save. Please try again.",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "currentPassword": "Current password",
+    "newPassword": "New password (10+ characters)",
+    "passwordChanged": "Password changed.",
+    "passwordFailed": "Could not change the password. Check your current password.",
+    "emailNeedsPassword": "Enter your current password to change your e-mail.",
+    "deleteWarning": "This permanently deletes your account, enrollments and progress. This cannot be undone.",
+    "deleteConfirm": "Delete permanently",
+    "deleteFailed": "Could not delete the account. Check your password, or contact the administration if you are a staff member.",
+    "progress": "Progress",
+    "result": "Result",
+    "passed": "Passed",
+    "failed": "Not passed",
+    "inProgress": "In progress",
+    "finished": "Finished",
+    "noGrades": "No grades yet.",
+    "attempts": "{{count}} attempts",
+    "bestScore": "Best: {{percent}}%",
+    "noCertificates": "No certificates yet. Finish a course to earn one.",
+    "certificateOnSite": "Download from teach.eu.com",
+    "openCertificate": "Open certificate",
+    "notifications": "Notifications"
   }
 }

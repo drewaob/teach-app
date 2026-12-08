@@ -203,7 +203,7 @@ class Auth {
 		);
 	}
 
-	private static function session_response( \WP_User $user, $device ) {
+	public static function session_response( \WP_User $user, $device ) {
 		return array(
 			'access_token'  => self::make_access_token( $user->ID ),
 			'refresh_token' => self::make_refresh_token( $user->ID, $device ),
