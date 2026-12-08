@@ -43,6 +43,7 @@ export default function ProfileScreen() {
             </View>
             <View style={{ borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
               {([
+                ...(session.user.role === 'administrator' ? [['construct-outline', 'admin.open', '/admin'] as const] : []),
                 ['person-outline', 'account.editProfile', '/account/edit'],
                 ['book-outline', 'account.myCourses', '/(tabs)/my-courses'],
                 ['stats-chart-outline', 'account.grades', '/account/grades'],

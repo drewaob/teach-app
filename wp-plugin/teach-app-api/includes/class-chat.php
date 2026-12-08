@@ -267,7 +267,7 @@ class Chat {
 		return rest_ensure_response( self::shape_thread( $t, $uid ) );
 	}
 
-	private static function notify_added( $uid, $by, $title, $tid ) {
+	public static function notify_added( $uid, $by, $title, $tid ) {
 		Notifications::add( $uid, 'messages', 'chat.added', array( 'sender' => self::brief( $by )['name'], 'by' => self::brief( $by )['name'], 'group' => $title ), array( 'screen' => 'chat', 'thread_id' => $tid ) );
 	}
 

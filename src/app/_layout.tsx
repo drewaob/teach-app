@@ -97,6 +97,8 @@ function Navigator() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false, presentation: 'modal' }} />
+        <Stack.Screen name="account" options={{ headerShown: false }} />
+        <Stack.Screen name="admin" options={{ headerShown: false }} />
         <Stack.Screen name="course/[id]" options={{ title: '', headerBackTitle: t('common.back') }} />
       </Stack>
     </>

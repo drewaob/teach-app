@@ -23,6 +23,16 @@ class Notifications {
 				'fr' => array( 'Nouvelle leçon', '« %1$s » est disponible dans %2$s.' ),
 				'ar' => array( 'درس جديد', 'أصبح «%1$s» متاحًا في %2$s.' ),
 			),
+			'live.scheduled' => array(
+				'en' => array( 'Live class', '"%1$s" is scheduled on %2$s.' ),
+				'fr' => array( 'Cours en direct', '« %1$s » est prévu le %2$s.' ),
+				'ar' => array( 'حصة مباشرة', 'تم تحديد موعد «%1$s» في %2$s.' ),
+			),
+			'event.created' => array(
+				'en' => array( 'New event', '"%1$s" was added to the calendar.' ),
+				'fr' => array( 'Nouvel événement', '« %1$s » a été ajouté au calendrier.' ),
+				'ar' => array( 'فعالية جديدة', 'تمت إضافة «%1$s» إلى التقويم.' ),
+			),
 			'quiz.result'   => array(
 				'en' => array( 'Exam result', 'You scored %1$s%% on "%2$s".' ),
 				'fr' => array( 'Résultat d\'examen', 'Vous avez obtenu %1$s %% à « %2$s ».' ),

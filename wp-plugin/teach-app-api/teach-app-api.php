@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       TEACH App API
  * Description:       REST API for the TEACH mobile app: JWT authentication, translated courses (from _teach_i18n), enrollment and push notifications. Reads LearnPress data and never returns locked content.
- * Version:           0.6.1
+ * Version:           0.7.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            TEACH
@@ -14,7 +14,7 @@ namespace TeachApp;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TEACH_APP_API_VERSION', '0.6.1' );
+define( 'TEACH_APP_API_VERSION', '0.7.0' );
 define( 'TEACH_APP_API_NAMESPACE', 'teach-app/v1' );
 define( 'TEACH_APP_API_FILE', __FILE__ );
 
@@ -38,6 +38,7 @@ require_once __DIR__ . '/includes/class-profile.php';
 require_once __DIR__ . '/includes/class-live.php';
 require_once __DIR__ . '/includes/class-notifications.php';
 require_once __DIR__ . '/includes/class-chat.php';
+require_once __DIR__ . '/includes/class-admin-api.php';
 require_once __DIR__ . '/includes/class-announcements-admin.php';
 require_once __DIR__ . '/includes/class-diagnostics.php';
 require_once __DIR__ . '/includes/class-course-access-admin.php';
@@ -61,6 +62,7 @@ add_action(
 		Live::init();
 		Notifications::init();
 		Chat::init();
+		Admin_Api::init();
 		if ( is_admin() ) {
 			Admin::init();
 			Admissions::init_admin();

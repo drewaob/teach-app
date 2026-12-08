@@ -219,5 +219,19 @@ check( 'validate dob future/invalid', isset( Admissions::validate( array_merge( 
 check( 'validate terms+country+gender', count( Admissions::validate( array_merge( $good, array( 'terms' => false, 'country' => 'France', 'gender' => 'x' ) ) ) ) === 3 );
 check( 'validate username chars', isset( Admissions::validate( array_merge( $good, array( 'username' => 'a b' ) ) )['username'] ) );
 
+// --- Admin API helpers
+require __DIR__ . '/../includes/class-admin-api.php';
+use TeachApp\Admin_Api;
+check( 'audience all', Admin_Api::parse_audience( 'all' ) === array( 0, 0 ) );
+check( 'audience course', Admin_Api::parse_audience( 'course:12' ) === array( 12, 0 ) );
+check( 'audience course year', Admin_Api::parse_audience( 'course:12:2025' ) === array( 12, 2025 ) );
+check( 'audience junk', Admin_Api::parse_audience( 'course:x' ) === array( 0, 0 ) );
+list( $d, $e ) = Admin_Api::clean_live( array( 'title' => 'Class', 'start' => '2026-03-02T19:00', 'zoom' => 'https://zoom.us/j/1', 'duration' => 9999, 'weekly' => true ) );
+check( 'live clean ok', ! $e && $d['duration'] === 600 && $d['weekly'] === 'yes' && $d['zoom'] === 'https://zoom.us/j/1' );
+list( $d, $e ) = Admin_Api::clean_live( array( 'title' => '', 'start' => 'tomorrow', 'zoom' => 'http://x' ) );
+check( 'live clean errors', isset( $e['title'], $e['start'], $e['zoom'] ) );
+$tx = Notifications::text( 'live.scheduled', array( 't' => 'Cours', 's' => '2026-03-02 19:00' ), 'fr' );
+check( 'live notif fr', false !== strpos( $tx[1], 'prévu' ) );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );
