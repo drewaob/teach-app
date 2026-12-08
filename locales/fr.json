@@ -188,7 +188,19 @@
     "where": "Lieu",
     "moreInfo": "Plus d'informations",
     "from": "Du",
-    "to": "au"
+    "to": "au",
+    "live": "Cours en direct",
+    "siteEvents": "Événements",
+    "liveEmpty": "Aucun cours en direct prévu.",
+    "joinZoom": "Rejoindre sur Zoom",
+    "liveNow": "En direct",
+    "passcode": "Code d'accès : {{code}}",
+    "remind": "Me rappeler 15 minutes avant",
+    "reminderBody": "Commence à {{time}}",
+    "reminderDenied": "Autorisez les notifications dans les réglages du téléphone pour recevoir des rappels.",
+    "noZoom": "Lien Zoom bientôt disponible",
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain"
   },
   "account": {
     "editProfile": "Modifier le profil",

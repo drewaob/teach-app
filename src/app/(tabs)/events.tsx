@@ -5,6 +5,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { fetchEvents } from '@/api/library';
+import { LiveClasses } from '@/components/LiveClasses';
 import { Chip, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
 import { eventDateParts } from '@/lib/format';
 import { decodeEntities } from '@/lib/text';
@@ -15,6 +16,7 @@ export default function EventsScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const [past, setPast] = useState(false);
+  const [mode, setMode] = useState<'live' | 'site'>('live');
   const q = useInfiniteQuery({
     queryKey: ['events', past, i18n.language],
     queryFn: ({ pageParam }) => fetchEvents(past, pageParam),
@@ -27,11 +29,19 @@ export default function EventsScreen() {
       <View style={{ padding: spacing.md, gap: spacing.md }}>
         <Text variant="title">{t('events.title')}</Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Chip label={t('events.upcoming')} selected={!past} onPress={() => setPast(false)} />
-          <Chip label={t('events.past')} selected={past} onPress={() => setPast(true)} />
+          <Chip label={t('events.live')} selected={mode === 'live'} onPress={() => setMode('live')} />
+          <Chip label={t('events.siteEvents')} selected={mode === 'site'} onPress={() => setMode('site')} />
         </View>
+        {mode === 'site' ? (
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <Chip label={t('events.upcoming')} selected={!past} onPress={() => setPast(false)} />
+            <Chip label={t('events.past')} selected={past} onPress={() => setPast(true)} />
+          </View>
+        ) : null}
       </View>
-      {q.isPending ? (
+      {mode === 'live' ? (
+        <LiveClasses />
+      ) : q.isPending ? (
         <LoadingState />
       ) : q.isError && items.length === 0 ? (
         <ErrorState onRetry={() => q.refetch()} />

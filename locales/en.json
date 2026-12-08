@@ -188,7 +188,19 @@
     "where": "Location",
     "moreInfo": "More information",
     "from": "From",
-    "to": "to"
+    "to": "to",
+    "live": "Live classes",
+    "siteEvents": "Events",
+    "liveEmpty": "No live class scheduled.",
+    "joinZoom": "Join on Zoom",
+    "liveNow": "Live now",
+    "passcode": "Passcode: {{code}}",
+    "remind": "Remind me 15 minutes before",
+    "reminderBody": "Starts at {{time}}",
+    "reminderDenied": "Allow notifications in your phone settings to get reminders.",
+    "noZoom": "Zoom link coming soon",
+    "today": "Today",
+    "tomorrow": "Tomorrow"
   },
   "account": {
     "editProfile": "Edit profile",

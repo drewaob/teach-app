@@ -249,3 +249,14 @@ export interface CertificateItem {
   finished: string | null;
   url: string | null;
 }
+
+export interface LiveSession {
+  id: string;
+  title: string;
+  course: { id: number; title: string } | null;
+  start: string;
+  end: string;
+  zoom_url: string | null;
+  passcode: string | null;
+  note: string | null;
+}

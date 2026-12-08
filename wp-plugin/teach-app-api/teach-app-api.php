@@ -34,6 +34,7 @@ require_once __DIR__ . '/includes/class-search-aliases.php';
 require_once __DIR__ . '/includes/class-library.php';
 require_once __DIR__ . '/includes/class-events.php';
 require_once __DIR__ . '/includes/class-profile.php';
+require_once __DIR__ . '/includes/class-live.php';
 require_once __DIR__ . '/includes/class-course-access-admin.php';
 require_once __DIR__ . '/includes/class-admin.php';
 
@@ -51,6 +52,7 @@ add_action(
 		Library::init();
 		Events::init();
 		Profile::init();
+		Live::init();
 		if ( is_admin() ) {
 			Admin::init();
 			Availability::init_admin();

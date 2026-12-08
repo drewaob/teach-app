@@ -172,5 +172,18 @@ check( 'window closed', AV::window( 100, 200, 250 ) === 'closed' );
 check( 'window no limits', AV::window( 0, 0, 250 ) === null );
 check( 'window only closes', AV::window( 0, 200, 150 ) === null && AV::window( 0, 200, 201 ) === 'closed' );
 
+// --- Live occurrences
+require __DIR__ . '/../includes/class-live.php';
+use TeachApp\Live;
+$tz = new DateTimeZone( 'Europe/London' );
+$st = new DateTime( '2026-03-02 19:00', $tz ); // a Monday, before the 29 March DST change
+$oc = Live::occurrences( $st, 3600, true, 0, $st->getTimestamp(), $st->getTimestamp() + 40 * 86400 );
+check( 'live weekly count', count( $oc ) === 6 );
+$after = new DateTime( '@' . $oc[5] ); $after->setTimezone( $tz );
+check( 'live keeps wall-clock across DST', $after->format( 'H:i' ) === '19:00' );
+check( 'live single', count( Live::occurrences( $st, 3600, false, 0, 0, PHP_INT_MAX ) ) === 1 );
+check( 'live until stops', count( Live::occurrences( $st, 3600, true, $st->getTimestamp() + 15 * 86400, 0, PHP_INT_MAX ) ) === 3 );
+check( 'live past skipped', count( Live::occurrences( $st, 3600, false, 0, $st->getTimestamp() + 7200, PHP_INT_MAX ) ) === 0 );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );
