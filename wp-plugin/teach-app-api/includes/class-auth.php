@@ -221,11 +221,14 @@ class Auth {
 
 	public static function register_routes() {
 		$ns = TEACH_APP_API_NAMESPACE;
-		register_rest_route( $ns, '/auth/login', array(
-			'methods'             => 'POST',
-			'callback'            => array( self::class, 'login' ),
-			'permission_callback' => '__return_true',
-		) );
+		// Same handler under two names: some WAF rules challenge any URL containing "login".
+		foreach ( array( '/auth/login', '/auth/signin' ) as $login_route ) {
+			register_rest_route( $ns, $login_route, array(
+				'methods'             => 'POST',
+				'callback'            => array( self::class, 'login' ),
+				'permission_callback' => '__return_true',
+			) );
+		}
 		register_rest_route( $ns, '/auth/register', array(
 			'methods'             => 'POST',
 			'callback'            => array( self::class, 'register' ),

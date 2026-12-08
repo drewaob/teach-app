@@ -13,7 +13,7 @@ function toSession(data: TokenResponse): Session {
 
 export async function login(username: string, password: string): Promise<Session> {
   return toSession(
-    await request<TokenResponse>('/auth/login', { method: 'POST', auth: false, body: { username, password } }),
+    await request<TokenResponse>('/auth/signin', { method: 'POST', auth: false, body: { username, password } }),
   );
 }
 

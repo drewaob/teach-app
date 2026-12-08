@@ -17,7 +17,7 @@ The token only authenticates requests to this plugin's namespace, never other pl
 Access token: 2 hours. Refresh token: 30 days, single use, stored hashed. A password change revokes all sessions.
 
 == Endpoints (step a) ==
-POST /auth/login, /auth/register, /auth/refresh, /auth/forgot, /auth/logout
+POST /auth/signin (alias: /auth/login), /auth/register, /auth/refresh, /auth/forgot, /auth/logout
 GET  /me
 GET  /categories?lang=
 GET  /courses?lang=&category=&search=&page=&per_page=
