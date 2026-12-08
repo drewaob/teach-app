@@ -99,7 +99,7 @@ class Quizzes {
 			$out[] = array(
 				'id'          => $q->ID,
 				'type'        => (string) get_post_meta( $q->ID, '_lp_type', true ) ?: 'single_choice',
-				'title'       => get_the_title( $q ),
+				'title'       => Courses::plain( get_the_title( $q ) ),
 				'content'     => wp_kses_post( wpautop( $q->post_content ) ),
 				'mark'        => '' === $mark ? 1.0 : (float) $mark,
 				'answers'     => $answers,
@@ -150,7 +150,7 @@ class Quizzes {
 		return rest_ensure_response( array(
 			'id'              => $post->ID,
 			'course_id'       => $course_id,
-			'title'           => get_the_title( $post ),
+			'title'           => Courses::plain( get_the_title( $post ) ),
 			'html'            => wp_kses_post( wpautop( $post->post_content ) ),
 			'questions_count' => count( $qs ),
 			'duration'        => $s['duration'],

@@ -70,7 +70,15 @@
       "administrator": "Accès complet (administrateur)",
       "instructor": "Votre cours (enseignant)",
       "moderator": "Cours qui vous est attribué (modérateur)"
-    }
+    },
+    "overviewTab": "Présentation",
+    "curriculumTab": "Programme",
+    "continue": "Continuer",
+    "start": "Commencer",
+    "sectionCount": "{{count}} éléments",
+    "lessonsShort": "{{count}} leçons",
+    "about": "À propos de ce cours",
+    "noOverview": "Aucune description disponible."
   },
   "profile": {
     "title": "Profil",

@@ -70,7 +70,15 @@
       "administrator": "وصول كامل (مسؤول)",
       "instructor": "مقررك (محاضر)",
       "moderator": "مقرر مُسنَد إليك (مشرف)"
-    }
+    },
+    "overviewTab": "نظرة عامة",
+    "curriculumTab": "المنهج",
+    "continue": "متابعة",
+    "start": "ابدأ التعلّم",
+    "sectionCount": "{{count}} عناصر",
+    "lessonsShort": "{{count}} دروس",
+    "about": "حول هذه الدورة",
+    "noOverview": "لا يوجد وصف متاح."
   },
   "profile": {
     "title": "الملف الشخصي",

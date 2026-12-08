@@ -10,6 +10,7 @@ import { fetchQuiz, finishQuiz, startQuiz } from '@/api/quizzes';
 import type { QuizResult, QuizSession } from '@/api/types';
 import { Button, Card, ErrorState, ErrorText, LoadingState, Text } from '@/components/ui';
 import { useAuth } from '@/stores/auth';
+import { decodeEntities } from '@/lib/text';
 import { spacing, useTheme } from '@/theme';
 
 function fmt(seconds: number) {
@@ -96,7 +97,7 @@ export default function QuizScreen() {
   if (result) {
     return (
       <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-        <Stack.Screen options={{ title: quiz.title }} />
+        <Stack.Screen options={{ title: decodeEntities(quiz.title) }} />
         <Ionicons name={result.passed ? 'checkmark-circle' : 'close-circle'} size={64} color={result.passed ? colors.accent : colors.error} style={{ alignSelf: 'center' }} />
         <Text variant="title" style={{ textAlign: 'center' }}>
           {result.passed ? t('quiz.passed') : t('quiz.failed')}
@@ -125,7 +126,7 @@ export default function QuizScreen() {
       });
     return (
       <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-        <Stack.Screen options={{ title: quiz.title, gestureEnabled: false, headerBackVisible: false }} />
+        <Stack.Screen options={{ title: decodeEntities(quiz.title), gestureEnabled: false, headerBackVisible: false }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text muted>{t('quiz.question', { current: index + 1, total: run.questions.length })}</Text>
           {left !== null ? (
@@ -174,8 +175,8 @@ export default function QuizScreen() {
   const blocked = !session ? t('quiz.signIn') : !quiz.supported ? t('quiz.onWebsite') : !quiz.can_attempt ? t('quiz.noAttempts') : null;
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-      <Stack.Screen options={{ title: quiz.title }} />
-      <Text variant="title" accessibilityRole="header">{quiz.title}</Text>
+      <Stack.Screen options={{ title: decodeEntities(quiz.title) }} />
+      <Text variant="title" accessibilityRole="header">{decodeEntities(quiz.title)}</Text>
       <Card style={{ padding: spacing.md, gap: spacing.xs }}>
         <Text>{t('quiz.questions', { count: quiz.questions_count })}</Text>
         <Text>{quiz.duration > 0 ? t('quiz.timeLimit', { minutes }) : t('quiz.noLimit')}</Text>

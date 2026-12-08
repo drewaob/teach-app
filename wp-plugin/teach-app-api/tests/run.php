@@ -143,5 +143,15 @@ check( 'grade unknown answer id ignored', $g['score'] == 0 );
 check( 'grade empty', G::grade( array(), array(), 80 )['percent'] === 0 );
 check( 'supported types', G::is_supported( 'true_or_false' ) && ! G::is_supported( 'fill_in_blanks' ) );
 
+check( 'pdf with spaces normalised', P::classify( 'https://x.com/wp-content/uploads/My Lecture 1.pdf' )['url'] === 'https://x.com/wp-content/uploads/My%20Lecture%201.pdf' );
+check( 'pdf already encoded not double encoded', P::classify( 'https://x.com/a/My%20File.pdf' )['url'] === 'https://x.com/a/My%20File.pdf' );
+check( 'pdf in file param', P::classify( 'https://x.com/viewer.html?file=https%3A%2F%2Fx.com%2Fa.pdf' )['type'] === 'pdf' );
+check( 'gdocs viewer', P::classify( 'https://docs.google.com/viewer?url=https%3A%2F%2Fx.com%2Fa.pdf&embedded=true' )['type'] === 'pdf' );
+check( 'docx is file', P::classify( 'https://x.com/a.docx' )['type'] === 'file' );
+check( 'google books is link', P::classify( 'https://books.google.fr/books?id=abc&output=embed' )['type'] === 'link' );
+$m = P::parse( '<div><p><a href="https://x.com/l1.pdf">Lecture 1</a></p><p><a href="https://example.org/page">Lecture 2</a></p><p>Read <a href="https://example.org/ref">this reference</a> carefully.</p></div>' );
+check( 'anchor rows extracted', count( $m['media'] ) === 2 && $m['media'][1]['type'] === 'link' && $m['media'][1]['title'] === 'Lecture 2' );
+check( 'anchor rows removed from html', false === strpos( $m['html'], 'Lecture 1' ) && false !== strpos( $m['html'], 'this reference' ) );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );

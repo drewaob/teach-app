@@ -88,7 +88,7 @@ export interface Progress {
   percent: number;
 }
 
-export type MediaType = 'youtube' | 'vimeo' | 'drive' | 'pdf' | 'audio' | 'video' | 'embed';
+export type MediaType = 'youtube' | 'vimeo' | 'drive' | 'pdf' | 'audio' | 'video' | 'embed' | 'file' | 'link';
 
 export interface MediaBlock {
   type: MediaType;

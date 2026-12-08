@@ -110,7 +110,7 @@ class Lessons {
 		return rest_ensure_response( array(
 			'id'         => $id,
 			'course_id'  => $course_id,
-			'title'      => get_the_title( $post ),
+			'title'      => Courses::plain( get_the_title( $post ) ),
 			'html'       => wp_kses_post( $parsed['html'] ),
 			'media'      => $parsed['media'],
 			'completed'  => isset( $done[ $id ] ),

@@ -1,20 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import RenderHtml from 'react-native-render-html';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { enrollInCourse, fetchCourse } from '@/api/courses';
-import type { RegisterAs } from '@/api/types';
-import { Button, Card, Chip, ErrorState, ErrorText, LoadingState, Text } from '@/components/ui';
 import { ApiError } from '@/api/client';
+import { enrollInCourse, fetchCourse } from '@/api/courses';
+import type { CourseDetail, RegisterAs } from '@/api/types';
+import { HtmlContent } from '@/components/HtmlContent';
+import { Button, Chip, ErrorState, ErrorText, LoadingState, Text } from '@/components/ui';
 import { accessLabelKey } from '@/lib/access';
 import { formatDuration } from '@/lib/format';
+import { decodeEntities } from '@/lib/text';
 import { useAuth } from '@/stores/auth';
-import { fonts, spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
+
+type Tab = 'overview' | 'curriculum';
 
 export default function CourseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,17 +26,17 @@ export default function CourseScreen() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const queryClient = useQueryClient();
   const session = useAuth((s) => s.session);
   const [registerAs, setRegisterAs] = useState<RegisterAs>('student');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [closed, setClosed] = useState<Record<number, boolean>>({});
 
   const query = useQuery({
     queryKey: ['course', courseId, i18n.language, session?.user.id ?? 0],
     queryFn: () => fetchCourse(courseId),
     enabled: Number.isFinite(courseId),
   });
-
   const enroll = useMutation({
     mutationFn: () => enrollInCourse(courseId, registerAs),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['course', courseId] }),
@@ -44,166 +48,193 @@ export default function CourseScreen() {
     return <ErrorState message={notFound ? t('course.notFound') : undefined} onRetry={() => query.refetch()} />;
   }
   const course = query.data;
+  const title = decodeEntities(course.title);
   const duration = formatDuration(course.duration, i18n.language);
+  const accessKey = accessLabelKey(course);
+  const items = course.sections.flatMap((s) => s.items);
+  const nextItem = items.find((i) => !i.completed) ?? items[0];
+
+  const openItem = (item: { id: number; type: string }) =>
+    router.push(
+      item.type === 'quiz'
+        ? { pathname: '/quiz/[id]', params: { id: String(item.id) } }
+        : { pathname: '/lesson/[id]', params: { id: String(item.id) } },
+    );
 
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
-      <Stack.Screen options={{ title: course.title }} />
-      {course.image ? (
-        <Image
-          source={{ uri: course.image }}
-          style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.border }}
-          contentFit="cover"
-          accessibilityIgnoresInvertColors
-        />
-      ) : null}
-
-      <View style={{ padding: spacing.md, gap: spacing.md }}>
-        <Text variant="title" accessibilityRole="header">
-          {course.title}
-        </Text>
-
-        <Card style={{ padding: spacing.md, gap: spacing.sm }}>
-          {course.instructor ? (
-            <Row label={t('course.instructor')} value={course.instructor.name} />
-          ) : null}
-          {duration ? <Row label={t('course.duration')} value={duration} /> : null}
-          <Row label={t('course.price')} value={course.is_free ? t('common.free') : course.price_label} />
-          {course.categories[0] ? <Row label={t('catalog.category')} value={course.categories[0].name} /> : null}
-        </Card>
-
-        <EnrollBlock
-          accessKey={accessLabelKey(course)}
-          canEdit={course.can_edit}
-          canEnrollInApp={course.can_enroll_in_app}
-          loggedIn={!!session}
-          registerAs={registerAs}
-          onChangeAs={setRegisterAs}
-          busy={enroll.isPending}
-          failed={enroll.isError}
-          onEnroll={() => (session ? enroll.mutate() : router.push('/(auth)/login'))}
-        />
-
-        {course.html ? (
-          <View style={{ gap: spacing.sm }}>
-            <Text variant="heading" accessibilityRole="header">
-              {t('course.overview')}
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Stack.Screen options={{ title: '' }} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+        <View>
+          {course.image ? (
+            <Image source={{ uri: course.image }} style={{ width: '100%', aspectRatio: 16 / 10 }} contentFit="cover" accessibilityIgnoresInvertColors />
+          ) : (
+            <View style={{ width: '100%', aspectRatio: 16 / 10, backgroundColor: colors.primary }} />
+          )}
+          <LinearGradient colors={['transparent', 'rgba(15,20,91,0.92)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '70%' }} />
+          <View style={{ position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: spacing.md, gap: spacing.xs }}>
+            {course.categories[0] ? (
+              <Text variant="caption" style={{ color: '#FFFFFF', opacity: 0.85, fontWeight: '600' }}>
+                {decodeEntities(course.categories[0].name)}
+              </Text>
+            ) : null}
+            <Text variant="title" accessibilityRole="header" style={{ color: '#FFFFFF' }}>
+              {title}
             </Text>
-            <RenderHtml
-              contentWidth={width - spacing.md * 2}
-              source={{ html: course.html }}
-              baseStyle={{ color: colors.text, fontFamily: fonts.body, fontSize: 16, lineHeight: 25 }}
-              tagsStyles={{ a: { color: colors.link }, h2: { fontFamily: fonts.headingMedium }, h3: { fontFamily: fonts.headingMedium } }}
-              enableExperimentalMarginCollapsing
-            />
           </View>
-        ) : null}
-
-        {course.progress ? (
-          <Text muted>{t('lesson.progress', { done: course.progress.done, total: course.progress.total })}</Text>
-        ) : null}
-        <View style={{ gap: spacing.sm }}>
-          <Text variant="heading" accessibilityRole="header">
-            {t('course.curriculum')} · {t('course.lessons', { count: course.lessons_count })}
-          </Text>
-          {course.sections.map((section) => (
-            <Card key={section.id} style={{ padding: spacing.md, gap: spacing.sm }}>
-              <Text variant="bodyMedium">{section.title}</Text>
-              {section.items.map((item) => {
-                const open = course.can_read || item.preview;
-                return (
-                  <Pressable
-                    key={item.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: !open }}
-                    disabled={!open}
-                    onPress={() =>
-                      router.push(
-                        item.type === 'quiz'
-                          ? { pathname: '/quiz/[id]', params: { id: String(item.id) } }
-                          : { pathname: '/lesson/[id]', params: { id: String(item.id) } },
-                      )
-                    }
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, opacity: open ? 1 : 0.6 }}
-                  >
-                    <Ionicons
-                      name={item.completed ? 'checkmark-circle' : item.type === 'quiz' ? 'help-circle-outline' : 'document-text-outline'}
-                      size={22}
-                      color={item.completed ? colors.accent : colors.muted}
-                    />
-                    <Text style={{ flex: 1 }}>{item.title}</Text>
-                    {item.preview && !course.can_read ? (
-                      <Text variant="caption" style={{ color: colors.accent }}>
-                        {t('course.preview')}
-                      </Text>
-                    ) : null}
-                    {!open ? <Ionicons name="lock-closed-outline" size={18} color={colors.muted} /> : null}
-                  </Pressable>
-                );
-              })}
-            </Card>
-          ))}
         </View>
-      </View>
-    </ScrollView>
-  );
-}
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
-      <Text muted>{label}</Text>
-      <Text variant="bodyMedium" style={{ flexShrink: 1, textAlign: 'right' }}>
-        {value}
-      </Text>
+        <View style={{ padding: spacing.lg, gap: spacing.lg }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {duration ? <Pill icon="time-outline" label={duration} /> : null}
+            <Pill icon="layers-outline" label={t('course.lessonsShort', { count: course.lessons_count })} />
+            <Pill icon="pricetag-outline" label={course.is_free ? t('common.free') : course.price_label} />
+            {course.instructor ? <Pill icon="person-outline" label={decodeEntities(course.instructor.name)} /> : null}
+          </View>
+
+          {accessKey ? (
+            <View style={{ gap: spacing.xs }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                <Text variant="bodyMedium">{t(accessKey)}</Text>
+              </View>
+              {course.can_edit ? <Text variant="caption" muted>{t('course.canEdit')}</Text> : null}
+              {course.progress ? (
+                <View style={{ gap: 6, marginTop: spacing.xs }}>
+                  <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}>
+                    <View style={{ width: `${course.progress.percent}%`, height: 8, backgroundColor: colors.accent }} />
+                  </View>
+                  <Text variant="caption" muted>
+                    {t('lesson.progress', { done: course.progress.done, total: course.progress.total })}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          {!accessKey && !course.can_enroll_in_app ? (
+            <View style={{ padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+              <Text muted>{t('course.enrollOnWebsite')}</Text>
+            </View>
+          ) : null}
+          {!accessKey && course.can_enroll_in_app ? (
+            <View style={{ gap: spacing.sm }}>
+              <Text variant="caption" muted>{t('course.enrollAs')}</Text>
+              <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
+                <Chip label={t('course.asStudent')} selected={registerAs === 'student'} onPress={() => setRegisterAs('student')} />
+                <Chip label={t('course.asVisitor')} selected={registerAs === 'visitor'} onPress={() => setRegisterAs('visitor')} />
+              </View>
+              {enroll.isError ? <ErrorText>{t('course.enrollFailed')}</ErrorText> : null}
+              <Button label={session ? t('course.enroll') : t('auth.login')} variant="accent" loading={enroll.isPending} onPress={() => (session ? enroll.mutate() : router.push('/(auth)/login'))} />
+            </View>
+          ) : null}
+
+          <View style={{ flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, padding: 4, borderWidth: 1, borderColor: colors.border }}>
+            {(['overview', 'curriculum'] as Tab[]).map((k) => (
+              <Pressable
+                key={k}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: tab === k }}
+                onPress={() => setTab(k)}
+                style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: tab === k ? colors.primary : 'transparent' }}
+              >
+                <Text variant="bodyMedium" style={{ color: tab === k ? colors.primaryText : colors.text }}>
+                  {k === 'overview' ? t('course.overviewTab') : t('course.curriculumTab')}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {tab === 'overview' ? (
+            <View style={{ padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+              {course.html ? <HtmlContent html={course.html} padding={spacing.lg + spacing.md} /> : <Text muted>{t('course.noOverview')}</Text>}
+            </View>
+          ) : (
+            <Curriculum course={course} closed={closed} onToggle={(sid) => setClosed((c) => ({ ...c, [sid]: !c[sid] }))} onOpen={openItem} />
+          )}
+        </View>
+      </ScrollView>
+
+      {course.can_read && nextItem ? (
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: spacing.md, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border }}>
+          <Button label={course.progress && course.progress.done > 0 ? t('course.continue') : t('course.start')} onPress={() => openItem(nextItem)} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
-function EnrollBlock(props: {
-  accessKey: string | null;
-  canEdit: boolean;
-  canEnrollInApp: boolean;
-  loggedIn: boolean;
-  registerAs: RegisterAs;
-  onChangeAs: (v: RegisterAs) => void;
-  busy: boolean;
-  failed: boolean;
-  onEnroll: () => void;
+function Pill({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 32, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+      <Ionicons name={icon} size={16} color={colors.accent} />
+      <Text variant="caption">{label}</Text>
+    </View>
+  );
+}
+
+function Curriculum({
+  course,
+  closed,
+  onToggle,
+  onOpen,
+}: {
+  course: CourseDetail;
+  closed: Record<number, boolean>;
+  onToggle: (sectionId: number) => void;
+  onOpen: (item: { id: number; type: string }) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  if (props.accessKey) {
-    // The user can already open this course (enrolled, or by role): no enrollment prompt.
-    return (
-      <View style={{ gap: spacing.xs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-          <Text variant="bodyMedium">{t(props.accessKey)}</Text>
-        </View>
-        {props.canEdit ? <Text variant="caption" muted>{t('course.canEdit')}</Text> : null}
-      </View>
-    );
-  }
-  if (!props.canEnrollInApp) {
-    // Paid course not purchased on the website: neutral mention, no link, no payment (store rules).
-    return (
-      <Card style={{ padding: spacing.md }}>
-        <Text muted>{t('course.enrollOnWebsite')}</Text>
-      </Card>
-    );
-  }
   return (
-    <View style={{ gap: spacing.sm }}>
-      <Text variant="caption" muted>
-        {t('course.enrollAs')}
-      </Text>
-      <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
-        <Chip label={t('course.asStudent')} selected={props.registerAs === 'student'} onPress={() => props.onChangeAs('student')} />
-        <Chip label={t('course.asVisitor')} selected={props.registerAs === 'visitor'} onPress={() => props.onChangeAs('visitor')} />
-      </View>
-      {props.failed ? <ErrorText>{t('course.enrollFailed')}</ErrorText> : null}
-      <Button label={props.loggedIn ? t('course.enroll') : t('auth.login')} variant="accent" onPress={props.onEnroll} loading={props.busy} />
+    <View style={{ gap: spacing.md }}>
+      {course.sections.map((section, idx) => {
+        const collapsed = !!closed[section.id];
+        return (
+          <View key={section.id} style={{ borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: !collapsed }}
+              onPress={() => onToggle(section.id)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, minHeight: 56 }}
+            >
+              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                <Text variant="caption" style={{ color: colors.primaryText, fontWeight: '700' }}>{idx + 1}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyMedium">{decodeEntities(section.title)}</Text>
+                <Text variant="caption" muted>{t('course.sectionCount', { count: section.items.length })}</Text>
+              </View>
+              <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={20} color={colors.muted} />
+            </Pressable>
+            {collapsed
+              ? null
+              : section.items.map((item) => {
+                  const open = course.can_read || item.preview;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: !open }}
+                      disabled={!open}
+                      onPress={() => onOpen(item)}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md, minHeight: 52, borderTopWidth: 1, borderTopColor: colors.border, opacity: open ? 1 : 0.55 }}
+                    >
+                      <Ionicons
+                        name={item.completed ? 'checkmark-circle' : item.type === 'quiz' ? 'help-circle-outline' : 'play-circle-outline'}
+                        size={24}
+                        color={item.completed ? colors.accent : colors.muted}
+                      />
+                      <Text style={{ flex: 1 }} numberOfLines={3}>{decodeEntities(item.title)}</Text>
+                      {item.preview && !course.can_read ? <Text variant="caption" style={{ color: colors.accent }}>{t('course.preview')}</Text> : null}
+                      {!open ? <Ionicons name="lock-closed-outline" size={18} color={colors.muted} /> : null}
+                    </Pressable>
+                  );
+                })}
+          </View>
+        );
+      })}
     </View>
   );
 }

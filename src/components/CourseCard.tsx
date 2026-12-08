@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { CourseSummary } from '@/api/types';
 import { accessLabelKey } from '@/lib/access';
 import { formatDuration } from '@/lib/format';
+import { decodeEntities } from '@/lib/text';
 import { radius, spacing, useTheme } from '@/theme';
 import { Card, Text } from './ui';
 
@@ -18,7 +19,7 @@ export function CourseCard({ course, onPress }: { course: CourseSummary; onPress
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${course.title}. ${badge}`}
+      accessibilityLabel={`${decodeEntities(course.title)}. ${badge}`}
       onPress={onPress}
       style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
     >
@@ -34,10 +35,10 @@ export function CourseCard({ course, onPress }: { course: CourseSummary; onPress
         <View style={{ padding: spacing.md, gap: spacing.sm }}>
           {course.categories[0] ? (
             <Text variant="caption" style={{ color: colors.accent, fontWeight: '600' }}>
-              {course.categories[0].name}
+              {decodeEntities(course.categories[0].name)}
             </Text>
           ) : null}
-          <Text variant="heading">{course.title}</Text>
+          <Text variant="heading">{decodeEntities(course.title)}</Text>
           {course.instructor ? (
             <Text variant="caption" muted>
               {course.instructor.name}

@@ -70,7 +70,15 @@
       "administrator": "Full access (administrator)",
       "instructor": "Your course (instructor)",
       "moderator": "Course assigned to you (moderator)"
-    }
+    },
+    "overviewTab": "Overview",
+    "curriculumTab": "Curriculum",
+    "continue": "Continue",
+    "start": "Start learning",
+    "sectionCount": "{{count}} items",
+    "lessonsShort": "{{count}} lessons",
+    "about": "About this course",
+    "noOverview": "No description available."
   },
   "profile": {
     "title": "Profile",

@@ -3,14 +3,15 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as WebBrowser from 'expo-web-browser';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import { useTranslation } from 'react-i18next';
 
 import type { MediaBlock } from '@/api/types';
-import { Button, Card, ErrorText, Text } from '@/components/ui';
+import { ErrorText, Text } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
 
 function Video({ url }: { url: string }) {
@@ -20,7 +21,7 @@ function Video({ url }: { url: string }) {
   return <VideoView player={player} style={{ width: w, height: (w * 9) / 16, borderRadius: 12 }} nativeControls allowsPictureInPicture />;
 }
 
-function Embed({ url }: { url: string }) {
+function Vimeo({ url }: { url: string }) {
   const { width } = useWindowDimensions();
   const w = width - spacing.lg * 2;
   return (
@@ -30,12 +31,30 @@ function Embed({ url }: { url: string }) {
   );
 }
 
-function FileCard({ media }: { media: MediaBlock }) {
+const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  pdf: 'document-text',
+  drive: 'logo-google',
+  audio: 'musical-notes',
+  file: 'document-attach',
+  link: 'link',
+  embed: 'globe-outline',
+};
+
+function ResourceRow({ media }: { media: MediaBlock }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const name = media.title || (media.type === 'audio' ? '♪' : 'PDF');
+  const fallback = media.type === 'pdf' ? 'PDF' : media.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40);
+  const name = media.title || fallback;
+  const downloadable = media.type === 'pdf' || media.type === 'audio' || media.type === 'file' || !!media.download_url;
+
+  function open() {
+    if (media.type === 'pdf') router.push({ pathname: '/viewer', params: { url: media.url, title: name, kind: 'pdf' } });
+    else if (media.type === 'audio' || media.type === 'file') void WebBrowser.openBrowserAsync(media.url);
+    else router.push({ pathname: '/viewer', params: { url: media.url, title: name } });
+  }
 
   async function download() {
     setBusy(true);
@@ -53,25 +72,26 @@ function FileCard({ media }: { media: MediaBlock }) {
   }
 
   return (
-    <Card style={{ padding: spacing.md, gap: spacing.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Ionicons name={media.type === 'audio' ? 'musical-notes-outline' : 'document-text-outline'} size={24} color={colors.accent} />
-        <Text variant="bodyMedium" style={{ flex: 1 }} numberOfLines={2}>
+    <View style={{ backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${t('lesson.openFile')}: ${name}`} onPress={open} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, minHeight: 56 }}>
+        <View style={{ width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
+          <Ionicons name={ICONS[media.type] ?? 'link'} size={22} color={colors.accent} />
+        </View>
+        <Text variant="bodyMedium" style={{ flex: 1 }} numberOfLines={3}>
           {name}
         </Text>
-      </View>
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <View style={{ flex: 1 }}>
-          <Button label={t('lesson.openFile')} onPress={() => WebBrowser.openBrowserAsync(media.url)} />
-        </View>
-        {media.type !== 'drive' || media.download_url ? (
-          <View style={{ flex: 1 }}>
-            <Button label={t('lesson.download')} variant="outline" loading={busy} onPress={download} />
-          </View>
-        ) : null}
-      </View>
-      {error ? <ErrorText>{t('lesson.downloadFailed')}</ErrorText> : null}
-    </Card>
+        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+      </Pressable>
+      {downloadable ? (
+        <Pressable accessibilityRole="button" onPress={download} disabled={busy} style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderTopWidth: 1, borderTopColor: colors.border }}>
+          <Ionicons name="download-outline" size={18} color={colors.primary} />
+          <Text variant="caption" style={{ color: colors.primary, fontWeight: '600' }}>
+            {busy ? '…' : t('lesson.download')}
+          </Text>
+        </Pressable>
+      ) : null}
+      {error ? <View style={{ padding: spacing.sm }}><ErrorText>{t('lesson.downloadFailed')}</ErrorText></View> : null}
+    </View>
   );
 }
 
@@ -87,10 +107,9 @@ export function MediaBlocks({ media }: { media: MediaBlock[] }) {
           case 'video':
             return <Video key={key} url={m.url} />;
           case 'vimeo':
-          case 'embed':
-            return <Embed key={key} url={m.url} />;
+            return <Vimeo key={key} url={m.url} />;
           default:
-            return <FileCard key={key} media={m} />;
+            return <ResourceRow key={key} media={m} />;
         }
       })}
     </View>

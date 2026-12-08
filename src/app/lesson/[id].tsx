@@ -1,21 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
-import RenderHtml from 'react-native-render-html';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/client';
 import { completeLesson, fetchLesson } from '@/api/lessons';
 import { Button, ErrorState, ErrorText, LoadingState, Text } from '@/components/ui';
+import { HtmlContent } from '@/components/HtmlContent';
 import { MediaBlocks } from '@/components/MediaBlocks';
-import { fonts, spacing, useTheme } from '@/theme';
+import { decodeEntities } from '@/lib/text';
+import { spacing, useTheme } from '@/theme';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lessonId = Number(id);
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -47,20 +47,12 @@ export default function LessonScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
-      <Stack.Screen options={{ title: lesson.title }} />
+      <Stack.Screen options={{ title: decodeEntities(lesson.title) }} />
       <Text variant="title" accessibilityRole="header">
-        {lesson.title}
+        {decodeEntities(lesson.title)}
       </Text>
       <MediaBlocks media={lesson.media} />
-      {lesson.html ? (
-        <RenderHtml
-          contentWidth={width - spacing.lg * 2}
-          source={{ html: lesson.html }}
-          baseStyle={{ color: colors.text, fontFamily: fonts.body, fontSize: 16, lineHeight: 25 }}
-          tagsStyles={{ a: { color: colors.link } }}
-          enableExperimentalMarginCollapsing
-        />
-      ) : null}
+      {lesson.html ? <HtmlContent html={lesson.html} /> : null}
       {lesson.can_complete ? (
         <Button
           label={lesson.completed ? t('lesson.completed') : t('lesson.complete')}

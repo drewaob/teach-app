@@ -77,6 +77,12 @@ class Courses {
 	}
 
 	/** "Live" = published and not password protected. Drafts, scheduled, private and trashed courses never appear. */
+	/** Plain text for titles/names: WordPress stores &amp; &#8211; etc. entity-encoded. */
+	public static function plain( $text ) {
+		$text = wp_strip_all_tags( (string) $text );
+		return trim( html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+
 	public static function is_live( $post ) {
 		return $post && self::POST_TYPE === $post->post_type && 'publish' === $post->post_status && '' === (string) $post->post_password;
 	}
@@ -94,11 +100,11 @@ class Courses {
 			if ( $translated ) {
 				$t = get_term( (int) $translated, self::TAXONOMY );
 				if ( $t && ! is_wp_error( $t ) ) {
-					return $t->name;
+					return self::plain( $t->name );
 				}
 			}
 		}
-		return $term->name;
+		return self::plain( $term->name );
 	}
 
 	private static function parse_duration( $raw ) {
@@ -152,7 +158,7 @@ class Courses {
 		$access                = Access::for_course( $post->ID );
 		return array(
 			'id'          => (int) $post->ID,
-			'title'       => I18n_Resolver::title( $i18n, $lang, get_the_title( $post ) ),
+			'title'       => I18n_Resolver::title( $i18n, $lang, self::plain( get_the_title( $post ) ) ),
 			'image'       => get_the_post_thumbnail_url( $post, 'large' ) ?: null,
 			'price'       => $price,
 			'price_label' => $label,
@@ -305,7 +311,7 @@ class Courses {
 				$items[] = array(
 					'id'       => (int) $item->ID,
 					'type'     => preg_replace( '/^lp_/', '', $row->item_type ),
-					'title'    => get_the_title( $item ),
+					'title'    => self::plain( get_the_title( $item ) ),
 					'preview'  => 'yes' === get_post_meta( $item->ID, '_lp_preview', true ),
 					'duration' => get_post_meta( $item->ID, '_lp_duration', true ) ?: null,
 				);
@@ -313,7 +319,7 @@ class Courses {
 			$count += count( $items );
 			$out[]  = array(
 				'id'    => (int) $s->section_id,
-				'title' => I18n_Resolver::section_title( $i18n, $lang, $s->section_name ),
+				'title' => self::plain( I18n_Resolver::section_title( $i18n, $lang, $s->section_name ) ),
 				'items' => $items,
 			);
 		}
