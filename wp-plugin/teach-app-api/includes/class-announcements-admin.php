@@ -52,6 +52,8 @@ class Announcements_Admin {
 		}
 		$policy = isset( $_POST['policy'] ) && 'everyone' === $_POST['policy'] ? 'everyone' : 'classmates';
 		$groups = isset( $_POST['students_groups'] ) && 'no' === $_POST['students_groups'] ? 'no' : 'yes';
+		$origins = isset( $_POST['cors_origins'] ) ? implode( "\n", array_filter( array_map( 'esc_url_raw', preg_split( '/\s+/', sanitize_textarea_field( wp_unslash( $_POST['cors_origins'] ) ), -1, PREG_SPLIT_NO_EMPTY ) ) ) ) : '';
+		update_option( 'teach_app_cors_origins', $origins );
 		update_option( Chat::OPT_POLICY, $policy );
 		update_option( Chat::OPT_GROUPS, $groups );
 		wp_safe_redirect( add_query_arg( array( 'page' => 'teach-app-announce', 'saved' => 1 ), admin_url( 'admin.php' ) ) );
@@ -87,6 +89,7 @@ class Announcements_Admin {
 		$grp = get_option( Chat::OPT_GROUPS, 'yes' );
 		echo '<p><strong>Who can a student message?</strong><br><label><input type="radio" name="policy" value="classmates"' . checked( $pol, 'classmates', false ) . '> Classmates (same course) and staff</label><br><label><input type="radio" name="policy" value="everyone"' . checked( $pol, 'everyone', false ) . '> Every member</label></p>';
 		echo '<p><strong>Can students create groups?</strong><br><label><input type="radio" name="students_groups" value="yes"' . checked( $grp, 'yes', false ) . '> Yes</label> <label><input type="radio" name="students_groups" value="no"' . checked( $grp, 'no', false ) . '> No, staff only</label></p>';
+		echo '<p><strong>Web preview origins (CORS)</strong><br><textarea name="cors_origins" rows="3" cols="50" placeholder="https://drewaob.github.io">' . esc_textarea( (string) get_option( 'teach_app_cors_origins', '' ) ) . '</textarea><br><span class="description">One origin per line. Leave empty to disable browser access. Only used for the web version of the app.</span></p>';
 		echo '<p><button class="button button-primary">Save settings</button></p></form></div>';
 	}
 }

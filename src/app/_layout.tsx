@@ -15,7 +15,7 @@ import * as Notifications from 'expo-notifications';
 import { Stack, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import Storage from 'expo-sqlite/kv-store';
+import Storage from '@/lib/kv';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

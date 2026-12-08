@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import Storage from 'expo-sqlite/kv-store';
+import Storage from '@/lib/kv';
 
 import type { LiveSession } from '@/api/types';
 
