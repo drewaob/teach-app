@@ -202,7 +202,9 @@
     "reminderDenied": "Autorisez les notifications dans les réglages du téléphone pour recevoir des rappels.",
     "noZoom": "Lien Zoom bientôt disponible",
     "today": "Aujourd'hui",
-    "tomorrow": "Demain"
+    "tomorrow": "Demain",
+    "seePast": "Voir les événements passés",
+    "scheduleLive": "Planifier un cours en direct"
   },
   "account": {
     "editProfile": "Modifier le profil",

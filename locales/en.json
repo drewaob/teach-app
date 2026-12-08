@@ -202,7 +202,9 @@
     "reminderDenied": "Allow notifications in your phone settings to get reminders.",
     "noZoom": "Zoom link coming soon",
     "today": "Today",
-    "tomorrow": "Tomorrow"
+    "tomorrow": "Tomorrow",
+    "seePast": "See past events",
+    "scheduleLive": "Schedule a live class"
   },
   "account": {
     "editProfile": "Edit profile",

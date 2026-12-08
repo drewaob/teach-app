@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { fetchEvents } from '@/api/library';
 import { LiveClasses } from '@/components/LiveClasses';
-import { Chip, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
+import { Button, Chip, ErrorState, LoadingState, Screen, Text } from '@/components/ui';
 import { eventDateParts } from '@/lib/format';
 import { decodeEntities } from '@/lib/text';
 import { radius, spacing, useTheme } from '@/theme';
@@ -50,7 +50,12 @@ export default function EventsScreen() {
           data={items}
           keyExtractor={(e) => String(e.id)}
           contentContainerStyle={{ padding: spacing.md, gap: spacing.sm }}
-          ListEmptyComponent={<Text muted style={{ textAlign: 'center' }}>{t('events.empty')}</Text>}
+          ListEmptyComponent={
+            <View style={{ gap: spacing.md, alignItems: 'center' }}>
+              <Text muted style={{ textAlign: 'center' }}>{t('events.empty')}</Text>
+              {!past ? <Button label={t('events.seePast')} variant="outline" onPress={() => setPast(true)} /> : null}
+            </View>
+          }
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
           renderItem={({ item }) => {
             const d = eventDateParts(item.start, i18n.language);
