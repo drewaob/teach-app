@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import RenderHtml from 'react-native-render-html';
 import { useTranslation } from 'react-i18next';
 
@@ -99,6 +99,9 @@ export default function CourseScreen() {
           </View>
         ) : null}
 
+        {course.progress ? (
+          <Text muted>{t('lesson.progress', { done: course.progress.done, total: course.progress.total })}</Text>
+        ) : null}
         <View style={{ gap: spacing.sm }}>
           <Text variant="heading" accessibilityRole="header">
             {t('course.curriculum')} · {t('course.lessons', { count: course.lessons_count })}
@@ -106,21 +109,38 @@ export default function CourseScreen() {
           {course.sections.map((section) => (
             <Card key={section.id} style={{ padding: spacing.md, gap: spacing.sm }}>
               <Text variant="bodyMedium">{section.title}</Text>
-              {section.items.map((item) => (
-                <View key={item.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 32 }}>
-                  <Ionicons
-                    name={item.type === 'quiz' ? 'help-circle-outline' : 'document-text-outline'}
-                    size={20}
-                    color={colors.muted}
-                  />
-                  <Text style={{ flex: 1 }}>{item.title}</Text>
-                  {item.preview ? (
-                    <Text variant="caption" style={{ color: colors.accent }}>
-                      {t('course.preview')}
-                    </Text>
-                  ) : null}
-                </View>
-              ))}
+              {section.items.map((item) => {
+                const open = course.can_read || item.preview;
+                return (
+                  <Pressable
+                    key={item.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !open }}
+                    disabled={!open}
+                    onPress={() =>
+                      router.push(
+                        item.type === 'quiz'
+                          ? { pathname: '/quiz/[id]', params: { id: String(item.id) } }
+                          : { pathname: '/lesson/[id]', params: { id: String(item.id) } },
+                      )
+                    }
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, opacity: open ? 1 : 0.6 }}
+                  >
+                    <Ionicons
+                      name={item.completed ? 'checkmark-circle' : item.type === 'quiz' ? 'help-circle-outline' : 'document-text-outline'}
+                      size={22}
+                      color={item.completed ? colors.accent : colors.muted}
+                    />
+                    <Text style={{ flex: 1 }}>{item.title}</Text>
+                    {item.preview && !course.can_read ? (
+                      <Text variant="caption" style={{ color: colors.accent }}>
+                        {t('course.preview')}
+                      </Text>
+                    ) : null}
+                    {!open ? <Ionicons name="lock-closed-outline" size={18} color={colors.muted} /> : null}
+                  </Pressable>
+                );
+              })}
             </Card>
           ))}
         </View>

@@ -103,5 +103,27 @@ $d = Access::decide( $none, false, true, true );
 check( 'plain student role ignores owner/grant flags', ! $d['read'] );
 check( 'moderator role detection', Access::is_moderator_role( 'course_moderator', '' ) && Access::is_moderator_role( 'x', 'Course Moderator' ) && ! Access::is_moderator_role( 'subscriber', 'Subscriber' ) );
 
+// --- Lesson parser
+require __DIR__ . '/../includes/class-lesson-parser.php';
+use TeachApp\Lesson_Parser as P;
+check( 'yt watch', P::classify( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' )['id'] === 'dQw4w9WgXcQ' );
+check( 'yt embed', P::classify( '//www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0' )['type'] === 'youtube' );
+check( 'yt short', P::classify( 'https://youtu.be/dQw4w9WgXcQ' )['type'] === 'youtube' );
+check( 'vimeo', P::classify( 'https://player.vimeo.com/video/12345' )['id'] === '12345' );
+check( 'drive', P::classify( 'https://drive.google.com/file/d/AbC_123/view?usp=sharing' )['type'] === 'drive' );
+check( 'pdf', P::classify( 'https://x.com/a/b.PDF' )['type'] === 'pdf' );
+check( 'mp4', P::classify( 'https://x.com/a/b.mp4?x=1' )['type'] === 'video' );
+check( 'plain page not media', P::classify( 'https://x.com/page' ) === null );
+check( 'js scheme rejected', P::classify( 'javascript:alert(1)' ) === null );
+$r = P::parse( '<p>Intro</p><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Talk"></iframe><p><a href="https://x.com/doc.pdf">Syllabus</a></p><iframe src="https://example.org/widget"></iframe>' );
+check( 'parse media count', count( $r['media'] ) === 3 );
+check( 'parse yt first', $r['media'][0]['type'] === 'youtube' && $r['media'][0]['title'] === 'Talk' );
+check( 'parse pdf title', $r['media'][2]['type'] === 'pdf' && $r['media'][2]['title'] === 'Syllabus' );
+check( 'parse embed', $r['media'][1]['type'] === 'embed' );
+check( 'parse strips iframes', false === strpos( $r['html'], 'iframe' ) && false !== strpos( $r['html'], 'Intro' ) );
+$d = P::parse( '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe><iframe src="https://youtu.be/dQw4w9WgXcQ"></iframe>' );
+check( 'parse dedupes', count( $d['media'] ) === 1 );
+check( 'parse empty', P::parse( '' ) === array( 'media' => array(), 'html' => '' ) );
+
 echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
 exit( $fails ? 1 : 0 );

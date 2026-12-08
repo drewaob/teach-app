@@ -55,6 +55,7 @@ export interface CurriculumItem {
   title: string;
   preview: boolean;
   duration: string | null;
+  completed?: boolean;
 }
 
 export interface CurriculumSection {
@@ -68,6 +69,7 @@ export interface CourseDetail extends CourseSummary {
   html: string;
   sections: CurriculumSection[];
   lessons_count: number;
+  progress?: Progress;
   /** True only for free courses: enrollment can be completed in the app. */
   can_enroll_in_app: boolean;
 }
@@ -79,3 +81,36 @@ export interface CoursesPage {
 }
 
 export type RegisterAs = 'student' | 'visitor';
+
+export interface Progress {
+  done: number;
+  total: number;
+  percent: number;
+}
+
+export type MediaType = 'youtube' | 'vimeo' | 'drive' | 'pdf' | 'audio' | 'video' | 'embed';
+
+export interface MediaBlock {
+  type: MediaType;
+  url: string;
+  id?: string;
+  title: string;
+  download_url?: string;
+}
+
+export interface LessonRef {
+  id: number;
+  type: string;
+}
+
+export interface Lesson {
+  id: number;
+  course_id: number;
+  title: string;
+  html: string;
+  media: MediaBlock[];
+  completed: boolean;
+  can_complete: boolean;
+  prev: LessonRef | null;
+  next: LessonRef | null;
+}

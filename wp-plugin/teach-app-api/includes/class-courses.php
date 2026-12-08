@@ -331,6 +331,17 @@ class Courses {
 		list( $sections, $count ) = self::curriculum( $post->ID, $lang, $i18n );
 		$original_html           = wp_kses_post( wpautop( $post->post_content ) );
 		$data['html']            = wp_kses_post( I18n_Resolver::html( $i18n, $lang, $original_html ) );
+		$access = Access::for_course( $post->ID );
+		if ( $access['read'] ) {
+			$done = Lessons::completed_ids( $post->ID, get_current_user_id() );
+			foreach ( $sections as &$sec ) {
+				foreach ( $sec['items'] as &$it ) {
+					$it['completed'] = isset( $done[ $it['id'] ] );
+				}
+			}
+			unset( $sec, $it );
+			$data['progress'] = Lessons::progress( Lessons::ordered_items( $post->ID ), $done );
+		}
 		$data['sections']        = $sections;
 		$data['lessons_count']   = $count;
 		$data['can_enroll_in_app'] = ( $data['is_free'] && ! $data['can_read'] );

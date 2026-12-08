@@ -99,5 +99,21 @@
     "title": "Mes cours",
     "empty": "Aucun cours à afficher pour le moment.",
     "loginPrompt": "Connectez-vous pour voir vos cours."
+  },
+  "lesson": {
+    "locked": "Inscrivez-vous à ce cours pour ouvrir cette leçon.",
+    "complete": "Marquer comme terminée",
+    "completed": "Terminée",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "openFile": "Ouvrir",
+    "download": "Télécharger",
+    "downloadFailed": "Échec du téléchargement. Veuillez réessayer.",
+    "openExternal": "Ouvrir dans le navigateur",
+    "quizSoon": "Ouvrir cet examen",
+    "media": "Ressources",
+    "completeFailed": "Impossible d'enregistrer votre progression.",
+    "progress": "{{done}} sur {{total}} terminées",
+    "signIn": "Connectez-vous pour ouvrir cette leçon."
   }
 }

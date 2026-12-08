@@ -99,5 +99,21 @@
     "title": "My courses",
     "empty": "No course to show yet.",
     "loginPrompt": "Sign in to see your courses."
+  },
+  "lesson": {
+    "locked": "Enroll in this course to open this lesson.",
+    "complete": "Mark as completed",
+    "completed": "Completed",
+    "next": "Next",
+    "previous": "Previous",
+    "openFile": "Open",
+    "download": "Download",
+    "downloadFailed": "Download failed. Please try again.",
+    "openExternal": "Open in browser",
+    "quizSoon": "Open this exam",
+    "media": "Resources",
+    "completeFailed": "Could not save your progress.",
+    "progress": "{{done}} of {{total}} completed",
+    "signIn": "Sign in to open this lesson."
   }
 }

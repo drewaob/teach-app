@@ -23,17 +23,23 @@ require_once __DIR__ . '/includes/class-rate-limiter.php';
 require_once __DIR__ . '/includes/class-i18n-resolver.php';
 require_once __DIR__ . '/includes/class-auth.php';
 require_once __DIR__ . '/includes/class-access.php';
+require_once __DIR__ . '/includes/class-lesson-parser.php';
+require_once __DIR__ . '/includes/class-db.php';
 require_once __DIR__ . '/includes/class-courses.php';
+require_once __DIR__ . '/includes/class-lessons.php';
 require_once __DIR__ . '/includes/class-course-access-admin.php';
 require_once __DIR__ . '/includes/class-admin.php';
 
 register_activation_hook( __FILE__, array( Auth::class, 'on_activate' ) );
+register_activation_hook( __FILE__, array( Db::class, 'install' ) );
 
 add_action(
 	'plugins_loaded',
 	static function () {
 		Auth::init();
+		Db::maybe_upgrade();
 		Courses::init();
+		Lessons::init();
 		if ( is_admin() ) {
 			Admin::init();
 			Course_Access_Admin::init();
