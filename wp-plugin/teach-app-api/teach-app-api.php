@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       TEACH App API
  * Description:       REST API for the TEACH mobile app: JWT authentication, translated courses (from _teach_i18n), enrollment and push notifications. Reads LearnPress data and never returns locked content.
- * Version:           0.6.0
+ * Version:           0.6.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            TEACH
@@ -14,7 +14,7 @@ namespace TeachApp;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TEACH_APP_API_VERSION', '0.6.0' );
+define( 'TEACH_APP_API_VERSION', '0.6.1' );
 define( 'TEACH_APP_API_NAMESPACE', 'teach-app/v1' );
 define( 'TEACH_APP_API_FILE', __FILE__ );
 

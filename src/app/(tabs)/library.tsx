@@ -46,19 +46,19 @@ export default function LibraryScreen() {
         <Text variant="title">{t('library.title')}</Text>
         <TextField label={t('common.search')} placeholder={t('library.searchPlaceholder')} value={search} onChangeText={setSearch} returnKeyType="search" autoCorrect={false} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, gap: spacing.sm }}>
+      <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, gap: spacing.sm }}>
         <Chip label={t('library.allTypes')} selected={type === undefined} onPress={() => setType(undefined)} />
         {asList(filters.data?.types).map((x) => (
           <Chip key={x.id} label={x.name} selected={type === x.id} onPress={() => setType(x.id)} />
         ))}
       </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm }}>
+      <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm }}>
         <Chip label={t('library.allShelves')} selected={shelf === undefined} onPress={() => setShelf(undefined)} />
         {topShelves.map((x) => (
           <Chip key={x.id} label={x.name} selected={shelf === x.id} onPress={() => setShelf(x.id)} />
         ))}
       </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm }}>
+      <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm }}>
         <Chip label={t('library.language')} selected={language === undefined} onPress={() => setLanguage(undefined)} />
         {asList(filters.data?.languages).map((x) => (
           <Chip key={x.id} label={x.name} selected={language === x.id} onPress={() => setLanguage(x.id)} />

@@ -181,8 +181,12 @@ class Lesson_Parser {
 		// Links: files always become resource rows; any other link that is alone in its block
 		// (menus of "Lecture 1", "Lecture 2"...) becomes a row too, and is removed from the HTML.
 		$xp = new \DOMXPath( $dom );
+		$home = function_exists( 'home_url' ) ? untrailingslashit( home_url() ) : '';
 		foreach ( iterator_to_array( $xp->query( '//a[@href]' ) ) as $a ) {
 			$href = trim( html_entity_decode( $a->getAttribute( 'href' ) ) );
+			if ( $home && preg_match( '#^/(?!/)#', $href ) ) {
+				$href = $home . $href; // Site-relative link.
+			}
 			if ( ! preg_match( '#^(https?:)?//#i', $href ) ) {
 				continue;
 			}

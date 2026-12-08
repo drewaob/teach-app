@@ -102,6 +102,7 @@ class Lessons {
 		}
 		$html   = do_shortcode( wpautop( $post->post_content ) );
 		$parsed = Lesson_Parser::parse( $html );
+		$parsed['media'] = self::merge_extra_files( $post, $parsed['media'] );
 		$items  = self::ordered_items( $course_id );
 		$pos    = null;
 		foreach ( $items as $i => $it ) {
@@ -122,6 +123,57 @@ class Lessons {
 			'prev'       => ( null !== $pos && $pos > 0 ) ? $items[ $pos - 1 ] : null,
 			'next'       => ( null !== $pos && $pos < count( $items ) - 1 ) ? $items[ $pos + 1 ] : null,
 		) );
+	}
+
+	/** LearnPress "materials" (own table) of an item: [url, title] pairs. */
+	public static function materials( $item_id ) {
+		global $wpdb;
+		$out = array();
+		foreach ( array( 'learnpress_files', 'learnpress_material', 'learnpress_materials' ) as $t ) {
+			$table = $wpdb->prefix . $t;
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) { // phpcs:ignore WordPress.DB.PreparedSQL
+				continue;
+			}
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE item_id = %d", $item_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL
+			foreach ( (array) $rows as $r ) {
+				$path = isset( $r['file_path'] ) ? (string) $r['file_path'] : '';
+				if ( '' === $path ) {
+					continue;
+				}
+				if ( ! preg_match( '#^https?://#i', $path ) ) {
+					$up   = wp_upload_dir();
+					$path = trailingslashit( $up['baseurl'] ) . ltrim( $path, '/' );
+				}
+				$out[] = array( $path, isset( $r['file_name'] ) ? (string) $r['file_name'] : '' );
+			}
+		}
+		return $out;
+	}
+
+	/** Adds files stored outside the lesson text (LearnPress materials, post meta) as extra resource rows. */
+	private static function merge_extra_files( \WP_Post $post, array $media ) {
+		$seen = array();
+		foreach ( $media as $m ) {
+			$seen[ $m['url'] ?? ( $m['id'] ?? '' ) ] = true;
+		}
+		$extra = array_merge( self::materials( $post->ID ), Library::meta_candidates( $post ) );
+		$html  = '';
+		foreach ( $extra as $c ) {
+			if ( ! isset( $seen[ $c[0] ] ) ) {
+				$html .= '<p><a href="' . esc_url( $c[0] ) . '">' . esc_html( $c[1] ) . '</a></p>';
+			}
+		}
+		if ( '' === $html ) {
+			return $media;
+		}
+		foreach ( Lesson_Parser::parse( $html )['media'] as $m ) {
+			$k = $m['url'] ?? ( $m['id'] ?? '' );
+			if ( ! isset( $seen[ $k ] ) ) {
+				$seen[ $k ] = true;
+				$media[]    = $m;
+			}
+		}
+		return $media;
 	}
 
 	public static function complete( \WP_REST_Request $request ) {

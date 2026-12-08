@@ -138,8 +138,8 @@ class Library {
 		return (bool) preg_match( '/^(_edit_|_wp_(?!attached)|_yoast|_thumbnail|rank_math|_elementor|_oembed|_menu_|_encloseme|_pingme|_dp_|wpml)/i', $key );
 	}
 
-	/** Files of a resource: every URL / attachment found in its meta and content (the key names are not assumed). */
-	public static function files( \WP_Post $p ) {
+	/** Candidate [url, title] pairs found in a post's meta (key names are not assumed). */
+	public static function meta_candidates( \WP_Post $p ) {
 		$candidates = array();
 		foreach ( (array) get_post_meta( $p->ID ) as $key => $values ) {
 			if ( self::skip_key( $key ) ) {
@@ -148,10 +148,11 @@ class Library {
 			foreach ( (array) $values as $v ) {
 				$v = maybe_unserialize( $v );
 				$flat = array();
-				array_walk_recursive( $v, static function ( $x ) use ( &$flat ) {
-					$flat[] = $x;
-				} );
-				if ( ! is_array( $v ) ) {
+				if ( is_array( $v ) ) {
+					array_walk_recursive( $v, static function ( $x ) use ( &$flat ) {
+						$flat[] = $x;
+					} );
+				} else {
 					$flat = array( $v );
 				}
 				foreach ( $flat as $x ) {
@@ -167,6 +168,12 @@ class Library {
 				}
 			}
 		}
+		return $candidates;
+	}
+
+	/** Files of a resource: every URL / attachment found in its meta and content. */
+	public static function files( \WP_Post $p ) {
+		$candidates = self::meta_candidates( $p );
 		$html  = $p->post_content;
 		$media = array();
 		$seen  = array();
