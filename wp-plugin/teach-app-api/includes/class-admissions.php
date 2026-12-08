@@ -24,7 +24,7 @@ class Admissions {
 	}
 
 	public static function init_admin() {
-		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_menu', array( self::class, 'menu' ), 20 ); // After the parent menu exists.
 		add_action( 'admin_post_teach_app_decide', array( self::class, 'handle_decision' ) );
 		add_action( 'admin_post_teach_app_file', array( self::class, 'handle_file' ) );
 	}
