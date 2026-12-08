@@ -44,6 +44,13 @@ check( 'other id not blocked', ! Rate_Limiter::is_blocked( 'b', 'other', 5 ) );
 Rate_Limiter::reset( 'b', 'ip' );
 check( 'reset unblocks', ! Rate_Limiter::is_blocked( 'b', 'ip', 5 ) );
 
+// --- Cloudflare IP trust
+check( 'cf ipv4 in range', Rate_Limiter::is_cloudflare_ip( '104.16.5.9' ) );
+check( 'cf ipv4 /22 edge', Rate_Limiter::is_cloudflare_ip( '103.21.247.255' ) && ! Rate_Limiter::is_cloudflare_ip( '103.21.248.0' ) );
+check( 'cf ipv6 in range', Rate_Limiter::is_cloudflare_ip( '2606:4700:10::1' ) );
+check( 'random ip not cloudflare', ! Rate_Limiter::is_cloudflare_ip( '8.8.8.8' ) && ! Rate_Limiter::is_cloudflare_ip( '203.0.113.7' ) );
+check( 'garbage ip not cloudflare', ! Rate_Limiter::is_cloudflare_ip( 'not-an-ip' ) );
+
 // --- i18n resolver
 $meta = array(
 	'fr'   => array( 'title' => 'Conseil chrétien', 'html' => '<p>Bonjour</p>', 'sections' => array( 'Introduction' => "Présentation", 'Week 1' => 'Semaine 1' ) ),

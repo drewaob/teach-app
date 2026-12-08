@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import Storage from 'expo-sqlite/kv-store';
 import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +20,7 @@ export default function ProfileScreen() {
     if (session) await logout(session.refreshToken).catch(() => {});
     await useAuth.getState().clear();
     queryClient.clear(); // never keep another account's data around
+    await Storage.removeItem('teach.query-cache'); // ...including the offline copy on disk
   };
 
   return (

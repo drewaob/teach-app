@@ -27,11 +27,21 @@ class Auth {
 		add_filter( 'determine_current_user', array( self::class, 'authenticate' ), 20 );
 		add_filter( 'rest_authentication_errors', array( self::class, 'report_error' ), 20 );
 		add_action( 'rest_api_init', array( self::class, 'register_routes' ) );
+		add_filter( 'rest_post_dispatch', array( self::class, 'no_store' ), 10, 3 );
 		// A password change invalidates every app session.
 		add_action( 'after_password_reset', array( self::class, 'revoke_all' ) );
 		add_action( 'password_reset', array( self::class, 'revoke_all' ) );
 		add_action( 'profile_update', array( self::class, 'maybe_revoke_on_password_change' ), 10, 2 );
 		add_action( 'delete_user', array( self::class, 'revoke_all' ) );
+	}
+
+	/** Responses of this API depend on the user: never let a proxy or CDN cache them. */
+	public static function no_store( $response, $server, $request ) {
+		if ( 0 === strpos( $request->get_route(), '/' . TEACH_APP_API_NAMESPACE ) && $response instanceof \WP_REST_Response ) {
+			$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
+			$response->header( 'Pragma', 'no-cache' );
+		}
+		return $response;
 	}
 
 	public static function on_activate() {
