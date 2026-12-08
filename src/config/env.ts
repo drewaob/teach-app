@@ -9,3 +9,6 @@ if (!__DEV__ && !SITE_URL.startsWith('https://')) {
 }
 
 export const API_BASE = `${SITE_URL}/wp-json/teach-app/v1`;
+
+/** The app opens on the sign-in screen unless EXPO_PUBLIC_REQUIRE_LOGIN=false (public browsing). */
+export const REQUIRE_LOGIN = process.env.EXPO_PUBLIC_REQUIRE_LOGIN !== 'false';

@@ -12,7 +12,7 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import * as Notifications from 'expo-notifications';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import Storage from '@/lib/kv';
@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 
 import { initI18n } from '@/i18n';
 import { registerForPush } from '@/lib/push';
+import { REQUIRE_LOGIN } from '@/config/env';
 import { useAuth } from '@/stores/auth';
 import { useTheme } from '@/theme';
 
@@ -67,6 +68,12 @@ function Navigator() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const userId = useAuth((s) => s.session?.user.id);
+  const segments = useSegments();
+
+  // Signed-out visitors only see the sign-in / registration screens.
+  useEffect(() => {
+    if (REQUIRE_LOGIN && !userId && segments[0] !== '(auth)') router.replace('/(auth)/login');
+  }, [userId, segments, router]);
 
   // Register this device for push once signed in (and again when the language changes).
   useEffect(() => {
