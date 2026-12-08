@@ -1,0 +1,75 @@
+{
+  "common": {
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "back": "Retour",
+    "search": "Rechercher",
+    "error": "Une erreur est survenue. Veuillez réessayer.",
+    "offline": "Vous semblez être hors connexion.",
+    "free": "Gratuit",
+    "currency": "{{value}}"
+  },
+  "app": { "name": "TEACH", "tagline": "L'Académie européenne du patrimoine copte" },
+  "auth": {
+    "login": "Se connecter",
+    "register": "Créer un compte",
+    "logout": "Se déconnecter",
+    "username": "Identifiant ou e-mail",
+    "email": "E-mail",
+    "name": "Nom complet",
+    "password": "Mot de passe",
+    "forgot": "Mot de passe oublié ?",
+    "forgotTitle": "Réinitialiser le mot de passe",
+    "forgotHint": "Saisissez votre e-mail. Si un compte existe, nous vous enverrons un lien de réinitialisation.",
+    "forgotSent": "Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.",
+    "sendLink": "Envoyer le lien",
+    "noAccount": "Pas encore de compte ?",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "invalid": "Identifiant ou mot de passe incorrect.",
+    "tooMany": "Trop de tentatives. Veuillez patienter quelques minutes.",
+    "registerDisabled": "Les inscriptions sont actuellement fermées.",
+    "emailTaken": "Un compte existe déjà avec cet e-mail.",
+    "weakPassword": "Le mot de passe doit contenir au moins 8 caractères.",
+    "required": "Ce champ est obligatoire."
+  },
+  "tabs": { "courses": "Cours", "profile": "Profil" },
+  "catalog": {
+    "title": "Cours",
+    "searchPlaceholder": "Rechercher un cours",
+    "allCategories": "Toutes les catégories",
+    "category": "Catégorie",
+    "empty": "Aucun cours trouvé.",
+    "weeks": "{{count}} semaines"
+  },
+  "course": {
+    "overview": "Présentation",
+    "curriculum": "Programme",
+    "instructor": "Enseignant",
+    "duration": "Durée",
+    "price": "Prix",
+    "lessons": "{{count}} leçons",
+    "preview": "Aperçu gratuit",
+    "enrolled": "Vous êtes inscrit",
+    "enroll": "S'inscrire",
+    "enrollAs": "S'inscrire en tant que",
+    "asStudent": "Étudiant",
+    "asVisitor": "Visiteur / Auditeur libre",
+    "enrollOnWebsite": "Inscription disponible sur teach.eu.com",
+    "enrollFailed": "L'inscription a échoué. Veuillez réessayer.",
+    "notFound": "Ce cours n'est pas disponible."
+  },
+  "profile": {
+    "title": "Profil",
+    "language": "Langue",
+    "role": "Rôle",
+    "restartNote": "L'application va redémarrer pour appliquer le sens de lecture."
+  },
+  "roles": {
+    "administrator": "Administrateur",
+    "lp_teacher": "Enseignant",
+    "moderator": "Modérateur de cours",
+    "student": "Étudiant"
+  },
+  "languages": { "en": "English", "fr": "Français", "ar": "العربية" }
+}

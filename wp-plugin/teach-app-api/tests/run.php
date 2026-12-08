@@ -1,0 +1,71 @@
+<?php
+// Dependency-free tests for the pure logic. Run: php wp-plugin/teach-app-api/tests/run.php
+define( 'TEACH_APP_TESTING', true );
+define( 'MINUTE_IN_SECONDS', 60 );
+
+$GLOBALS['__t'] = array();
+function get_transient( $k ) { return $GLOBALS['__t'][ $k ] ?? false; }
+function set_transient( $k, $v, $ttl ) { $GLOBALS['__t'][ $k ] = $v; return true; }
+function delete_transient( $k ) { unset( $GLOBALS['__t'][ $k ] ); return true; }
+
+require __DIR__ . '/../includes/class-jwt.php';
+require __DIR__ . '/../includes/class-rate-limiter.php';
+require __DIR__ . '/../includes/class-i18n-resolver.php';
+
+use TeachApp\I18n_Resolver as R;
+use TeachApp\Jwt;
+use TeachApp\Jwt_Exception;
+use TeachApp\Rate_Limiter;
+
+$fails = 0; $n = 0;
+function check( $name, $cond ) { global $fails, $n; $n++; if ( ! $cond ) { $fails++; echo "FAIL: $name\n"; } }
+function throws( $fn ) { try { $fn(); } catch ( Jwt_Exception $e ) { return $e->error_code; } return null; }
+
+// --- JWT
+$secret = str_repeat( 'k', 40 ); $iss = 'https://teach.eu.com';
+$tok = Jwt::encode( array( 'iss' => $iss, 'sub' => 5, 'exp' => time() + 100 ), $secret );
+check( 'jwt roundtrip', Jwt::decode( $tok, $secret, $iss )['sub'] === 5 );
+check( 'jwt wrong secret', throws( fn() => Jwt::decode( $tok, 'x' . $secret, $iss ) ) === 'invalid_token' );
+check( 'jwt wrong issuer', throws( fn() => Jwt::decode( $tok, $secret, 'https://evil' ) ) === 'invalid_token' );
+$exp = Jwt::encode( array( 'iss' => $iss, 'sub' => 5, 'exp' => time() - 5 ), $secret );
+check( 'jwt expired', throws( fn() => Jwt::decode( $exp, $secret, $iss ) ) === 'token_expired' );
+$none = Jwt::b64( '{"alg":"none","typ":"JWT"}' ) . '.' . Jwt::b64( '{"iss":"' . $iss . '","sub":1,"exp":' . ( time() + 99 ) . '}' ) . '.';
+check( 'jwt alg none rejected', throws( fn() => Jwt::decode( $none, $secret, $iss ) ) === 'invalid_token' );
+[ $h, $p, $s ] = explode( '.', $tok );
+$forged = $h . '.' . Jwt::b64( '{"iss":"' . $iss . '","sub":1,"exp":' . ( time() + 99 ) . '}' ) . '.' . $s;
+check( 'jwt tampered payload', throws( fn() => Jwt::decode( $forged, $secret, $iss ) ) === 'invalid_token' );
+check( 'jwt garbage', throws( fn() => Jwt::decode( 'abc', $secret, $iss ) ) === 'invalid_token' );
+check( 'jwt empty secret', throws( fn() => Jwt::decode( $tok, '', $iss ) ) === 'invalid_token' );
+
+// --- Rate limiter
+for ( $i = 0; $i < 5; $i++ ) { check( "not blocked before $i", ! Rate_Limiter::is_blocked( 'b', 'ip', 5 ) ); Rate_Limiter::hit( 'b', 'ip', 900 ); }
+check( 'blocked after 5 hits', Rate_Limiter::is_blocked( 'b', 'ip', 5 ) );
+check( 'other id not blocked', ! Rate_Limiter::is_blocked( 'b', 'other', 5 ) );
+Rate_Limiter::reset( 'b', 'ip' );
+check( 'reset unblocks', ! Rate_Limiter::is_blocked( 'b', 'ip', 5 ) );
+
+// --- i18n resolver
+$meta = array(
+	'fr'   => array( 'title' => 'Conseil chrétien', 'html' => '<p>Bonjour</p>', 'sections' => array( 'Introduction' => "Présentation", 'Week 1' => 'Semaine 1' ) ),
+	'ar'   => array( 'title' => '', 'html' => '<p>مرحبا</p>', 'sections' => array() ),
+	'hide' => array( 'fr' => array( 'Week 1' ), 'ar' => array( '12', 'Introduction' ), 'en' => array() ),
+);
+check( 'fr title', R::title( $meta, 'fr', 'Christian Counselling' ) === 'Conseil chrétien' );
+check( 'empty ar title falls back to EN', R::title( $meta, 'ar', 'Christian Counselling' ) === 'Christian Counselling' );
+check( 'en uses original', R::title( $meta, 'en', 'Christian Counselling' ) === 'Christian Counselling' );
+check( 'ar html', R::html( $meta, 'ar', 'orig' ) === '<p>مرحبا</p>' );
+check( 'missing lang html falls back', R::html( array(), 'fr', 'orig' ) === 'orig' );
+check( 'fr section translated', R::section_title( $meta, 'fr', 'Introduction' ) === 'Présentation' );
+check( 'section translation is whitespace/case tolerant', R::section_title( $meta, 'fr', ' introduction ' ) === 'Présentation' );
+check( 'untranslated section falls back', R::section_title( $meta, 'fr', 'Final exam' ) === 'Final exam' );
+check( 'hidden by original title (fr)', R::is_hidden( $meta, 'fr', 3, 'Week 1' ) );
+check( 'not hidden in fr: Introduction', ! R::is_hidden( $meta, 'fr', 3, 'Introduction' ) );
+check( 'hidden by id (ar)', R::is_hidden( $meta, 'ar', 12, 'Whatever' ) );
+check( 'hidden by title (ar)', R::is_hidden( $meta, 'ar', 99, 'Introduction' ) );
+check( 'hide list is per language', ! R::is_hidden( $meta, 'en', 12, 'Introduction' ) );
+check( 'parse json string', R::parse_meta( '{"fr":{"title":"x"}}' )['fr']['title'] === 'x' );
+check( 'parse garbage', R::parse_meta( 'not json' ) === array() );
+check( 'normalize_lang', R::normalize_lang( 'FR-fr' ) === 'fr' && R::normalize_lang( 'de' ) === 'en' && R::normalize_lang( null ) === 'en' );
+
+echo $fails ? "\n$fails of $n checks FAILED\n" : "All $n checks passed\n";
+exit( $fails ? 1 : 0 );
